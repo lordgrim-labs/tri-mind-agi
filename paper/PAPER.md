@@ -47,6 +47,32 @@ the experiments that would prove or kill each part of this claim, including
 the still-untested Observer/correctness half and a distillation measurement
 from ~3x toward 1x tokens on laptop- and phone-class hardware.
 
+## Growth in real time (design question, 14 Dec 2026)
+
+Can this setup grow while it runs, like a human does? Proposed answer to
+test: yes at the memory level, periodically at the weights level. In real
+time the Observer writes mistakes, corrections and precedents into external
+memory that is fed back as context, so the next similar task starts smarter
+without retraining — improvement during inference. Periodically, those
+traces are distilled into the Worker (LoRA / fine-tune), turning expensive
+explicit checks into cheap habit. Live weight updates during inference are
+not claimed; they are unstable and hard to audit. The measurable claim:
+same task family, repeated, should need fewer tokens and fewer Observer /
+Morality interventions over time at equal quality.
+
+Morality growth specifically (Lordgrim, 14 Dec 2026): if Morality sees an
+action is good and remembers its benefits from past events, can it modify
+the model in real time? Design: (1) immediate — write a precedent record
+(situation, action, benefit/harm evidence, verdict) to memory; next similar
+case retrieves it, so behaviour changes instantly with no weight change.
+(2) near-real-time — micro-update a small LoRA adapter on accumulated
+precedents between sessions / in idle time, hot-swap the adapter, keep the
+base model frozen and auditable, roll back if quality drops. (3) periodic —
+distill adapter + precedents into the Worker. Direct live editing of base
+weights mid-inference is not proposed: catastrophic forgetting, no audit
+trail, one bad precedent poisons everything. The adapter is the growth
+organ; memory is the diary; distillation is maturation.
+
 ## Sections
 
 1. **The paradox we start from** — Schiele & Schiele (2024): AI is not
