@@ -5,6 +5,14 @@
 **Status: early research prototype. Evidence first, raw data before claims.**
 Started 14 December 2026 by Odiwuor Zacharia Omollo (Lordgrim).
 
+## Motivation
+
+Remove "artificial" from artificial general intelligence and what remains is
+general intelligence — which humans already have. The inspiration is to study
+the human: how people use general intelligence every day, efficiently, on
+very little energy, and achieve so much. If we want AGI, why not copy what
+is already there, then measure the copy honestly?
+
 ## Idea
 
 Early AGI may not arrive as one model that simply scales. It may start as a

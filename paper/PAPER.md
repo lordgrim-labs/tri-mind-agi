@@ -18,6 +18,17 @@ Suggested for Amillia: *Distilling the Tri-Mind* · *Early AGI on a Phone* · *F
 3. Early AGI in Infancy: A Composed Mind That Argues With Itself
 4. From Scaffolding to Habit: How a Tri-Mind Could Distill Into AGI
 
+## Author's motivation (Lordgrim, 14 Dec 2026)
+
+Remove "artificial" from artificial general intelligence and what remains is
+general intelligence — which humans already have. So the starting point is
+not to invent intelligence from nothing, but to study the human: how people
+replicate general intelligence every day, use it efficiently, communicate
+with little waste, and achieve so much on so little energy. If we want AGI,
+why not copy what is already there — the structure that already works —
+then measure where the copy succeeds, where it costs too much, and how it
+learns to spend less, the way a human does.
+
 ## Abstract (DRAFT)
 
 We propose that early artificial general intelligence may be composed, not
