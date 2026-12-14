@@ -60,6 +60,11 @@ not claimed; they are unstable and hard to audit. The measurable claim:
 same task family, repeated, should need fewer tokens and fewer Observer /
 Morality interventions over time at equal quality.
 
+This growth applies to the entire system, not only Morality (Lordgrim,
+14 Dec 2026): Worker skills, Observer mistake patterns, Morality precedents
+and the coordinator's routing (when to wake Observer/Morality at all) all
+grow the same three-speed way — memory now, adapter soon, distillation later.
+
 Morality growth specifically (Lordgrim, 14 Dec 2026): if Morality sees an
 action is good and remembers its benefits from past events, can it modify
 the model in real time? Design: (1) immediate — write a precedent record
