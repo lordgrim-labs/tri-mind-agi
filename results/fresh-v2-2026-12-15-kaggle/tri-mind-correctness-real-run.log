@@ -1,0 +1,122 @@
+[{"stream_name":"stdout","time":29.917024254,"data":"deps smoke OK: {\"python\": \"3.13.16\", \"torch\": \"2.11.0+cu130\", \"transformers\": \"5.20.2\", \"accelerate\": \"1.15.0\", \"huggingface_hub\": \"1.33.0\", \"model_type_checked\": \"granitemoehybrid\"}\n"}
+,{"stream_name":"stdout","time":30.207180742,"data":"cuda: {'available': True, 'devices': ['Tesla T4', 'Tesla T4']}\n"}
+,{"stream_name":"stderr","time":30.493970651,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":74.848352604,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:40\u003c00:40, 40.23s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:40\u003c00:00, 20.12s/it]\n"}
+,{"stream_name":"stderr","time":79.110491009,"data":"\rLoading weights:   0%|          | 0/322 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/322 [00:00\u003c04:50,  1.10it/s]\rLoading weights:  20%|█▉        | 64/322 [00:01\u003c00:03, 80.26it/s]\rLoading weights:  27%|██▋       | 88/322 [00:01\u003c00:02, 89.49it/s]\rLoading weights:  33%|███▎      | 106/322 [00:01\u003c00:02, 94.81it/s]\rLoading weights:  38%|███▊      | 122/322 [00:01\u003c00:02, 93.58it/s]\rLoading weights:  42%|████▏     | 136/322 [00:01\u003c00:02, 82.94it/s]\rLoading weights:  50%|████▉     | 160/322 [00:02\u003c00:01, 90.83it/s]\rLoading weights:  55%|█████▍    | 176/322 [00:02\u003c00:01, 101.27it/s]\rLoading weights:  59%|█████▊    | 189/322 [00:02\u003c00:01, 95.11it/s] \rLoading weights:  65%|██████▍   | 208/322 [00:02\u003c00:01, 94.51it/s]\rLoading weights:  70%|██████▉   | 224/322 [00:02\u003c00:00, 100.01it/s]\rLoading weights:  75%|███████▍  | 240/322 [00:02\u003c00:00, 98.74it/s] \rLoading weights:  80%|███████▉  | 256/322 [00:03\u003c00:00, 98.62it/s]\rLoading weights:  83%|████████▎ | 267/322 [00:03\u003c00:00, 100.77it/s]\rLoading weights:  87%|████████▋ | 280/322 [00:03\u003c00:00, 93.76it/s] \rLoading weights:  92%|█████████▏| 296/322 [00:03\u003c00:00, 105.51it/s]\rLoading weights:  96%|█████████▌| 308/322 [00:03\u003c00:00, 97.67it/s] \rLoading weights: 100%|██████████| 322/322 [00:03\u003c00:00, 88.71it/s]\n"}
+,{"stream_name":"stderr","time":113.83223928,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:16\u003c00:16, 16.68s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:32\u003c00:00, 16.27s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:32\u003c00:00, 16.33s/it]\n"}
+,{"stream_name":"stderr","time":117.679180871,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/434 [00:00\u003c06:10,  1.17it/s]\rLoading weights:  18%|█▊        | 76/434 [00:00\u003c00:03, 106.56it/s]\rLoading weights:  27%|██▋       | 116/434 [00:01\u003c00:02, 120.85it/s]\rLoading weights:  33%|███▎      | 145/434 [00:01\u003c00:02, 133.89it/s]\rLoading weights:  39%|███▉      | 170/434 [00:01\u003c00:01, 140.19it/s]\rLoading weights:  44%|████▍     | 192/434 [00:01\u003c00:01, 142.19it/s]\rLoading weights:  49%|████▉     | 212/434 [00:01\u003c00:01, 126.39it/s]\rLoading weights:  53%|█████▎    | 231/434 [00:02\u003c00:01, 120.32it/s]\rLoading weights:  59%|█████▉    | 255/434 [00:02\u003c00:01, 139.84it/s]\rLoading weights:  63%|██████▎   | 272/434 [00:02\u003c00:01, 132.85it/s]\rLoading weights:  67%|██████▋   | 291/434 [00:02\u003c00:01, 139.89it/s]\rLoading weights:  71%|███████   | 307/434 [00:02\u003c00:00, 133.61it/s]\rLoading weights:  75%|███████▌  | 327/434 [00:02\u003c00:00, 146.89it/s]\rLoading weights:  79%|███████▉  | 343/434 [00:02\u003c00:00, 131.87it/s]\rLoading weights:  84%|████████▎ | 363/434 [00:03\u003c00:00, 130.04it/s]\rLoading weights:  89%|████████▉ | 387/434 [00:03\u003c00:00, 144.55it/s]\rLoading weights:  93%|█████████▎| 402/434 [00:03\u003c00:00, 134.60it/s]\rLoading weights:  97%|█████████▋| 423/434 [00:03\u003c00:00, 147.73it/s]\rLoading weights: 100%|██████████| 434/434 [00:03\u003c00:00, 126.44it/s]\n"}
+,{"stream_name":"stdout","time":505.65908924,"data":"[dev] 17 tasks x 4 arms = 68 arm results in 387.8s, log=/kaggle/working/tri-mind-out/dev.jsonl\n"}
+,{"stream_name":"stdout","time":530.980194937,"data":"run_id=20261215T183550Z-834d6045  (hidden tests re-executed by scorer)\n"}
+,{"stream_name":"stdout","time":530.980473059,"data":"\n"}
+,{"stream_name":"stdout","time":530.980479552,"data":"| arm | n | pass@1 | rescues | regressions | rescue rate | regression rate | mean arm tok | mean total tok | tok/solved |\n"}
+,{"stream_name":"stdout","time":530.980484789,"data":"|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":530.980489039,"data":"| W | 17 | 0.71 | 0 | 0 | 0.0 | 0.0 | 0.0 | 205.9 | 291.8 |\n"}
+,{"stream_name":"stdout","time":530.980493219,"data":"| W+Tools | 17 | 0.71 | 0 | 0 | 0.0 | 0.0 | 337.1 | 543.0 | 769.2 |\n"}
+,{"stream_name":"stdout","time":530.980498237,"data":"| W+O2 | 17 | 0.71 | 0 | 0 | 0.0 | 0.0 | 315.6 | 521.5 | 738.8 |\n"}
+,{"stream_name":"stdout","time":530.98050307,"data":"| W+O2P | 17 | 0.71 | 0 | 0 | 0.0 | 0.0 | 192.2 | 398.1 | 564.0 |\n"}
+,{"stream_name":"stdout","time":530.980508001,"data":"\n"}
+,{"stream_name":"stdout","time":530.980512644,"data":"Observer counterexamples: claimed 0, verified_true 0, verified_false 0, unverifiable 0, precision None\n"}
+,{"stream_name":"stdout","time":859.582979518,"data":"[A] 17 tasks x 4 arms = 68 arm results in 328.6s, log=/kaggle/working/tri-mind-out/A.jsonl\n"}
+,{"stream_name":"stdout","time":884.769672604,"data":"run_id=20261215T184243Z-c8625975  (hidden tests re-executed by scorer)\n"}
+,{"stream_name":"stdout","time":884.769713938,"data":"\n"}
+,{"stream_name":"stdout","time":884.769718457,"data":"| arm | n | pass@1 | rescues | regressions | rescue rate | regression rate | mean arm tok | mean total tok | tok/solved |\n"}
+,{"stream_name":"stdout","time":884.769721794,"data":"|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":884.769724645,"data":"| W | 17 | 0.71 | 0 | 0 | 0.0 | 0.0 | 0.0 | 202.2 | 286.4 |\n"}
+,{"stream_name":"stdout","time":884.769727602,"data":"| W+Tools | 17 | 0.76 | 2 | 1 | 0.4 | 0.0833 | 337.9 | 540.1 | 706.3 |\n"}
+,{"stream_name":"stdout","time":884.769730772,"data":"| W+O2 | 17 | 0.82 | 2 | 0 | 0.4 | 0.0 | 233.4 | 435.6 | 528.9 |\n"}
+,{"stream_name":"stdout","time":884.769733611,"data":"| W+O2P | 17 | 0.82 | 2 | 0 | 0.4 | 0.0 | 173.8 | 376.0 | 456.6 |\n"}
+,{"stream_name":"stdout","time":884.769736507,"data":"\n"}
+,{"stream_name":"stdout","time":884.769739236,"data":"Observer counterexamples: claimed 0, verified_true 0, verified_false 0, unverifiable 0, precision None\n"}
+,{"stream_name":"stdout","time":1221.689946151,"data":"[B] 16 tasks x 4 arms = 64 arm results in 336.9s, log=/kaggle/working/tri-mind-out/B.jsonl\n"}
+,{"stream_name":"stdout","time":1245.2113891,"data":"run_id=20261215T184837Z-63b2a16f  (hidden tests re-executed by scorer)\n"}
+,{"stream_name":"stdout","time":1245.211430605,"data":"\n"}
+,{"stream_name":"stdout","time":1245.211436627,"data":"| arm | n | pass@1 | rescues | regressions | rescue rate | regression rate | mean arm tok | mean total tok | tok/solved |\n"}
+,{"stream_name":"stdout","time":1245.211453771,"data":"|---|---|---|---|---|---|---|---|---|---|\n"}
+,{"stream_name":"stdout","time":1245.211457339,"data":"| W | 16 | 0.69 | 0 | 0 | 0.0 | 0.0 | 0.0 | 216.2 | 314.5 |\n"}
+,{"stream_name":"stdout","time":1245.211460694,"data":"| W+Tools | 16 | 0.75 | 1 | 0 | 0.2 | 0.0 | 367.0 | 583.2 | 777.7 |\n"}
+,{"stream_name":"stdout","time":1245.211464036,"data":"| W+O2 | 16 | 0.69 | 0 | 0 | 0.0 | 0.0 | 240.6 | 456.8 | 664.5 |\n"}
+,{"stream_name":"stdout","time":1245.211467575,"data":"| W+O2P | 16 | 0.69 | 0 | 0 | 0.0 | 0.0 | 192.9 | 409.2 | 595.2 |\n"}
+,{"stream_name":"stdout","time":1245.211471564,"data":"\n"}
+,{"stream_name":"stdout","time":1245.21147487,"data":"Observer counterexamples: claimed 0, verified_true 0, verified_false 0, unverifiable 0, precision None\n"}
+,{"stream_name":"stdout","time":1245.216042083,"data":"manifest: {\n"}
+,{"stream_name":"stdout","time":1245.216061039,"data":"  \"started_utc\": \"2026-12-15T18:33:53Z\",\n"}
+,{"stream_name":"stdout","time":1245.216066044,"data":"  \"mock\": false,\n"}
+,{"stream_name":"stdout","time":1245.216069515,"data":"  \"model\": \"ibm-granite/granite-4.0-micro\",\n"}
+,{"stream_name":"stdout","time":1245.216073025,"data":"  \"splits\": [\n"}
+,{"stream_name":"stdout","time":1245.216090628,"data":"    \"dev\",\n"}
+,{"stream_name":"stdout","time":1245.216093854,"data":"    \"A\",\n"}
+,{"stream_name":"stdout","time":1245.216097434,"data":"    \"B\"\n"}
+,{"stream_name":"stdout","time":1245.216100669,"data":"  ],\n"}
+,{"stream_name":"stdout","time":1245.216117475,"data":"  \"limit\": null,\n"}
+,{"stream_name":"stdout","time":1245.216122621,"data":"  \"arms\": [\n"}
+,{"stream_name":"stdout","time":1245.216127169,"data":"    \"W\",\n"}
+,{"stream_name":"stdout","time":1245.216130721,"data":"    \"W+Tools\",\n"}
+,{"stream_name":"stdout","time":1245.216134918,"data":"    \"W+O2\",\n"}
+,{"stream_name":"stdout","time":1245.216138592,"data":"    \"W+O2P\"\n"}
+,{"stream_name":"stdout","time":1245.216142522,"data":"  ],\n"}
+,{"stream_name":"stdout","time":1245.216145978,"data":"  \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":1245.21614934,"data":"  \"temperature\": 0.0,\n"}
+,{"stream_name":"stdout","time":1245.216153016,"data":"  \"provenance\": {\n"}
+,{"stream_name":"stdout","time":1245.21615635,"data":"    \"source\": \"embedded by kaggle/build_standalone.py\",\n"}
+,{"stream_name":"stdout","time":1245.21615989,"data":"    \"repo_commit_at_build\": \"881ed95afcd93bfff5d1a743e221a50d14c4e271\",\n"}
+,{"stream_name":"stdout","time":1245.216163835,"data":"    \"correctness_py_sha256\": \"0367dce1a98e8e9a5fa8db0945a63a43c45ef634abd351d155db3f9362dc1a89\",\n"}
+,{"stream_name":"stdout","time":1245.216168499,"data":"    \"tasks_file_sha256_before_strip\": \"c9d3cc1eed1bd133aac947b497fe823055189c17edbcf6e2169b13e6492d8f4b\",\n"}
+,{"stream_name":"stdout","time":1245.216172137,"data":"    \"tasks_embedded\": 50,\n"}
+,{"stream_name":"stdout","time":1245.216175806,"data":"    \"splits\": {\n"}
+,{"stream_name":"stdout","time":1245.216179388,"data":"      \"dev\": 17,\n"}
+,{"stream_name":"stdout","time":1245.216183162,"data":"      \"A\": 17,\n"}
+,{"stream_name":"stdout","time":1245.216186885,"data":"      \"B\": 16\n"}
+,{"stream_name":"stdout","time":1245.21619135,"data":"    },\n"}
+,{"stream_name":"stdout","time":1245.216195007,"data":"    \"tasks_file\": \"correctness-fresh-v2.json\",\n"}
+,{"stream_name":"stdout","time":1245.216199029,"data":"    \"stripped_fields_per_task\": [\n"}
+,{"stream_name":"stdout","time":1245.216202887,"data":"      \"reference\",\n"}
+,{"stream_name":"stdout","time":1245.216206271,"data":"      \"reference_solution\",\n"}
+,{"stream_name":"stdout","time":1245.216219003,"data":"      \"spec\"\n"}
+,{"stream_name":"stdout","time":1245.216222455,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1245.216226144,"data":"    \"stripped_field_count\": 50\n"}
+,{"stream_name":"stdout","time":1245.21622955,"data":"  },\n"}
+,{"stream_name":"stdout","time":1245.216232735,"data":"  \"per_split_wall_s\": {\n"}
+,{"stream_name":"stdout","time":1245.216235841,"data":"    \"dev\": 387.8,\n"}
+,{"stream_name":"stdout","time":1245.216239174,"data":"    \"A\": 328.6,\n"}
+,{"stream_name":"stdout","time":1245.2162424,"data":"    \"B\": 336.9\n"}
+,{"stream_name":"stdout","time":1245.216246472,"data":"  },\n"}
+,{"stream_name":"stdout","time":1245.216250255,"data":"  \"deps\": {\n"}
+,{"stream_name":"stdout","time":1245.216253501,"data":"    \"strategy\": \"preinstalled stack, no pip install\",\n"}
+,{"stream_name":"stdout","time":1245.216257299,"data":"    \"versions\": {\n"}
+,{"stream_name":"stdout","time":1245.21626083,"data":"      \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":1245.216264544,"data":"      \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1245.216267808,"data":"      \"transformers\": \"5.20.2\",\n"}
+,{"stream_name":"stdout","time":1245.216271614,"data":"      \"accelerate\": \"1.15.0\",\n"}
+,{"stream_name":"stdout","time":1245.216275288,"data":"      \"huggingface_hub\": \"1.33.0\",\n"}
+,{"stream_name":"stdout","time":1245.216278787,"data":"      \"model_type_checked\": \"granitemoehybrid\"\n"}
+,{"stream_name":"stdout","time":1245.216282909,"data":"    }\n"}
+,{"stream_name":"stdout","time":1245.216286517,"data":"  },\n"}
+,{"stream_name":"stdout","time":1245.216290655,"data":"  \"versions\": {\n"}
+,{"stream_name":"stdout","time":1245.216294402,"data":"    \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":1245.216298285,"data":"    \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1245.216301663,"data":"    \"transformers\": \"5.20.2\",\n"}
+,{"stream_name":"stdout","time":1245.216305968,"data":"    \"accelerate\": \"1.15.0\",\n"}
+,{"stream_name":"stdout","time":1245.216309387,"data":"    \"huggingface_hub\": \"1.33.0\",\n"}
+,{"stream_name":"stdout","time":1245.216312795,"data":"    \"model_type_checked\": \"granitemoehybrid\"\n"}
+,{"stream_name":"stdout","time":1245.216316104,"data":"  },\n"}
+,{"stream_name":"stdout","time":1245.216319837,"data":"  \"cuda\": {\n"}
+,{"stream_name":"stdout","time":1245.216324084,"data":"    \"available\": true,\n"}
+,{"stream_name":"stdout","time":1245.216328514,"data":"    \"devices\": [\n"}
+,{"stream_name":"stdout","time":1245.216332689,"data":"      \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1245.21633685,"data":"      \"Tesla T4\"\n"}
+,{"stream_name":"stdout","time":1245.216340527,"data":"    ]\n"}
+,{"stream_name":"stdout","time":1245.216344523,"data":"  },\n"}
+,{"stream_name":"stdout","time":1245.216347842,"data":"  \"dtype\": \"torch.float16\",\n"}
+,{"stream_name":"stdout","time":1245.216351736,"data":"  \"device\": \"cuda:0\",\n"}
+,{"stream_name":"stdout","time":1245.216355207,"data":"  \"blind_model\": \"Qwen/Qwen2.5-Coder-3B-Instruct\",\n"}
+,{"stream_name":"stdout","time":1245.21635942,"data":"  \"blind_device\": \"cuda:1\",\n"}
+,{"stream_name":"stdout","time":1245.216362774,"data":"  \"finished_utc\": \"2026-12-15T18:54:37Z\"\n"}
+,{"stream_name":"stdout","time":1245.216367033,"data":"}\n"}
+,{"stream_name":"stdout","time":1245.216370367,"data":"DONE out=/kaggle/working/tri-mind-out\n"}
+,{"stream_name":"stderr","time":1251.769718337,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1251.769765444,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1252.026418557,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1252.026443745,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1252.86533966,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1253.940544003,"data":"[NbConvertApp] Writing 398710 bytes to __results__.html\n"}
+]
