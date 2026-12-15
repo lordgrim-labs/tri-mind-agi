@@ -1,0 +1,18 @@
+{
+  "name": "Lord Grim v1.0",
+  "file": "Lordgrim v1.0.gguf",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base_params_m": 494,
+  "quantization": "Q4_K_M",
+  "size_bytes": 397813184,
+  "sha256": "8c085f73fa4251a84ab9b02b471e29a6c441628e0b14e1ea35360258557c6e19",
+  "dataset_examples": 1809,
+  "training": "full fine-tune, 3 epochs, lr 1e-5 OneCycle, seed 42, Kaggle T4 (kernel omollohzack/lordgrim-v1-gguf v2)",
+  "verified": "llama.cpp llama-cli local run, 6 smoke prompts (eval.txt); GGUF header file_type=Q4_K_M, 290 tensors",
+  "honest_limits": [
+    "Distilled tri-mind behaviour/format from synthetic+verified traces into a 0.5B base; not new base intelligence, reasoning/knowledge limited by base.",
+    "Unease/Morality prefix is learned behaviour, not a safety guarantee or certification.",
+    "Smoke prompts overlap training templates; no held-out pass@1 claim for v1.0 (A/B splits held out of training).",
+    "GGUF binary (380MB) exceeds GitHub git/connector limits; proof pack in repo, binary as release asset / local file with this SHA-256."
+  ]
+}
