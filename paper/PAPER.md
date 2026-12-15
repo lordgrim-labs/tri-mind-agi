@@ -302,23 +302,59 @@ distillation programme; no first-ever claim is made.
 6. Substrate ablations in order: effort economics, habit arbitration,
    curiosity (learning-progress, not novelty-only), norm learning.
 
-## References (to verify and complete before submission)
+## References
 
-- Schiele & Schiele (2024), self-awareness and common sense paradox.
-- Minsky (1986) *The Society of Mind*; (2006) *The Emotion Machine*.
-- Baars, Global Workspace Theory. Anthropic, Constitutional AI.
-- Christiano et al., iterated distillation and amplification; debate /
-  scalable oversight literature.
-- Cowan, working-memory capacity; McClelland, McNaughton & O'Reilly
-  (1995), complementary learning systems; Brodt et al. (2023), sleep
-  replay and schema formation.
-- Lake et al. (2017), building machines that learn and think like
-  people; Hassabis et al. (2017), neuroscience-inspired AI.
-- Colas et al., autotelic agents and intrinsic motivation; Shenhav et
-  al., expected value of control; Fleming, metacognition and confidence.
-- Chollet (2019), On the Measure of Intelligence.
-- Omollo & Rehan (2026), *When AI Begins to Introspect*, Zenodo DOI
-  10.5281/zenodo.24872539.
+- Bai, Y., et al. (2022). Constitutional AI: Harmlessness from AI
+  Feedback. arXiv:2212.08073. https://doi.org/10.48550/arXiv.2212.08073
+- Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge
+  University Press. ISBN 0-521-42743-6.
+- Brodt, S., Inostroza, M., Niethard, N., & Born, J. (2023).
+  Sleep—A brain-state serving systems memory consolidation. *Neuron*,
+  *111*(7), 1050–1075. https://doi.org/10.1016/j.neuron.2023.03.005
+- Chollet, F. (2019). On the Measure of Intelligence.
+  arXiv:1911.01547. https://doi.org/10.48550/arXiv.1911.01547
+- Christiano, P., Shlegeris, B., & Amodei, D. (2018). Supervising
+  strong learners by amplifying weak experts (iterated amplification).
+  arXiv:1810.08575. https://doi.org/10.48550/arXiv.1810.08575
+- Colas, C., Karch, T., Sigaud, O., & Oudeyer, P.-Y. (2022). Autotelic
+  agents with intrinsically motivated goal-conditioned reinforcement
+  learning: A short survey. *Journal of Artificial Intelligence
+  Research*, *74*, 1159–1199. https://doi.org/10.1613/jair.1.13554
+- Cowan, N. (2001). The magical number 4 in short-term memory: A
+  reconsideration of mental storage capacity. *Behavioral and Brain
+  Sciences*, *24*(1), 87–114.
+  https://doi.org/10.1017/S0140525X01003922
+- Fleming, S. M., & Daw, N. D. (2017). Self-evaluation of
+  decision-making: A general Bayesian framework for metacognitive
+  computation. *Psychological Review*, *124*(1), 91–114.
+  https://doi.org/10.1037/rev0000045
+- Hassabis, D., Kumaran, D., Summerfield, C., & Botvinick, M. (2017).
+  Neuroscience-inspired artificial intelligence. *Neuron*, *95*(2),
+  245–258. https://doi.org/10.1016/j.neuron.2017.06.011
+- Irving, G., Christiano, P., & Amodei, D. (2018). AI safety via
+  debate. arXiv:1805.00899. https://doi.org/10.48550/arXiv.1805.00899
+- Lake, B. M., Ullman, T. D., Tenenbaum, J. B., & Gershman, S. J.
+  (2017). Building machines that learn and think like people.
+  *Behavioral and Brain Sciences*, *40*, e253.
+  https://doi.org/10.1017/S0140525X16001837
+- McClelland, J. L., McNaughton, B. L., & O'Reilly, R. C. (1995). Why
+  there are complementary learning systems in the hippocampus and
+  neocortex. *Psychological Review*, *102*(3), 419–457.
+  https://doi.org/10.1037/0033-295X.102.3.419
+- Minsky, M. (1986). *The Society of Mind*. Simon & Schuster.
+- Minsky, M. (2006). *The Emotion Machine: Commonsense Thinking,
+  Artificial Intelligence, and the Future of the Human Mind*. Simon &
+  Schuster. ISBN 0-7432-7663-9.
+- Omolloh Zack & Rehan, A. (2026). *When AI Begins to Introspect*.
+  Zenodo. https://doi.org/10.5281/zenodo.24872539
+- Schiele, A., & Schiele, B. (2024). Self-awareness and common sense —
+  The paradox of AI: A dispassionate look. In M. W. Bauer & B. Schiele
+  (Eds.), *AI and Common Sense: Ambitions and Frictions*. Routledge.
+  https://doi.org/10.4324/9781032626192-5
+- Shenhav, A., Botvinick, M. M., & Cohen, J. D. (2013). The expected
+  value of control: An integrative theory of anterior cingulate cortex
+  function. *Neuron*, *79*(2), 217–240.
+  https://doi.org/10.1016/j.neuron.2013.07.007
 
 *Raw reports: `results/POLICY-RUN-2026-12-09.md`,
 `results/OBSERVER-V2-RESULT-2026-12-15.md`,
