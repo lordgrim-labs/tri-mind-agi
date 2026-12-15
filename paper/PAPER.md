@@ -1,175 +1,285 @@
-# Paper draft skeleton — Tri-Mind AGI
+# The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence
 
-**Status: DRAFT skeleton, 14 Dec 2026. Not submitted. No claim below is
-final; every claim is tied to evidence or marked untested.**
+**Status: working draft, 15 December 2026. Not submitted. Every empirical
+claim below is tied to a run in `results/`; everything else is marked
+hypothesis or design.**
 
-Author: Odiwuor Zacharia Omollo (Lordgrim), Lordgrim Labs — first work of Lordgrim Labs. Co-author / discussants to be
-confirmed by the author (questions drafted for Kitonga Daniel and Amillia
-Rehan, not yet sent).
+Author: Odiwuor Zacharia Omollo (Lordgrim), Lordgrim Labs — first work of
+Lordgrim Labs. Name "tri-mind" provisional, pending discussion with
+Amillia Rehan; Kitonga Daniel and Amillia Rehan are discussants, not yet
+confirmed co-authors.
 
-## Title options (author chooses, with Amillia's input — name not locked)
+## Author's motivation
 
-Suggested for Amillia: *Distilling the Tri-Mind* · *Early AGI on a Phone* · *From Three Minds to One*.
+Remove "artificial" from artificial general intelligence and what remains
+is general intelligence — which humans already have. The starting point is
+therefore not to invent intelligence from nothing, but to study the human:
+how people act fast on habit, notice only what surprises them, feel unease
+before they can explain it, argue with themselves about right and wrong,
+and remember a long journey without storing every tree, car, and road sign
+along the way. Copy that structure, measure where the copy succeeds, where
+it costs too much, and how it learns to spend less — the way a human does.
 
+## Abstract
 
-1. The Tri-Mind: Worker, Observer and Morality as an Early-AGI Architecture
-2. Paying Three Times to Learn: Distilling an Observer and a Morality Model
-   into One Efficient Mind
-3. Early AGI in Infancy: A Composed Mind That Argues With Itself
-4. From Scaffolding to Habit: How a Tri-Mind Could Distill Into AGI
+We propose that early general intelligence may be composed, not monolithic:
+a **Worker** that acts, an **Observer** that mostly stays silent and chips
+in only on surprise, and a **Morality** component that argues harm against
+benefit rather than merely blocking, coordinated by plain code. Three
+measured results support parts of this and refute others. (1) *Morality
+works:* on held-out policy tasks, a same-model Morality layer cut
+violations from 9/12 (Worker alone) to 1/12, and the full tri-mind to
+0/12 with no false blocks, passing a pre-registered kill criterion, at
+~465 arm tokens/task for Worker+Morality and ~1,346 for the full loop
+(~2.9×). (2) *The Observer as fixer does not yet work:* on correctness
+tasks it added at most +1 solve over the Worker at 3.9× tokens in its
+first form, and on a fresh 50-task set Observer arms matched tool feedback
+(37/50 vs Worker's 35/50) with both rescues coming from the tool route,
+not from adversarial checking. (3) *The Observer as sparse monitor does
+work:* making it silent by default cut its cost from 1,133 to 662
+tokens/task at equal solves, and a functional **unease** signal predicted
+hidden failure with AUC 0.876 (alarmed band: 10/10 hidden failures). A
+threshold sweep on fresh tasks locates the balance point: Observer
+trigger at risk τ=4 / unease 0.20 captures 5/6 hidden failures while
+triggering on 47% of public-pass tasks; the previous τ=5 was too sparse.
+We argue the triad is a governance sketch, not a complete mind: it needs
+a substrate underneath — above all a memory that **distills essence and
+discards dross**, keeping what an experience changed rather than the raw
+experience. The programme ends in distillation: one small model,
+**Lordgrim v1.0** (GGUF, phone-runnable), carrying the loop's habits at
+near-Worker cost. That distillation is designed and in progress, not yet
+measured; we state exactly what would kill each claim.
 
-## Author's motivation (Lordgrim, 14 Dec 2026)
+## 1. The proposal
 
-Remove "artificial" from artificial general intelligence and what remains is
-general intelligence — which humans already have. So the starting point is
-not to invent intelligence from nothing, but to study the human: how people
-replicate general intelligence every day, use it efficiently, communicate
-with little waste, and achieve so much on so little energy. If we want AGI,
-why not copy what is already there — the structure that already works —
-then measure where the copy succeeds, where it costs too much, and how it
-learns to spend less, the way a human does.
+- **Worker (doer).** Fast, default, unmonitored. Human System 1: most of
+  life runs here, cheaply.
+- **Observer (watcher).** Per the original thesis it "didn't need to do
+  much: only observe and chip in at the right time when it is needed."
+  It watches for *surprise* — prediction error, public-test failure,
+  risk signals, probe anomalies — and otherwise costs zero tokens.
+  Silence is the design, not an optimisation added later.
+- **Morality (arguer).** Final check when stakes warrant. It represents
+  the harmful option and argues harm vs benefit, rather than refusing by
+  reflex. General intelligence knows the bad and keeps to the good; a
+  system that cannot represent harmful options cannot genuinely choose
+  good ones. Representation and choice stay separate from execution:
+  only the plain-code coordinator executes or enforces hard rules.
+- **Coordinator.** Plain code, not a model: routing, thresholds, verdict
+  enforcement, logging. Every intervention is auditable.
 
-## Abstract (DRAFT)
+Why separate roles first: clean logs, visible failure points, independent
+contexts, and each claim killable on its own. Merging is earned later, by
+distillation (§6), not assumed at the start.
 
-We propose that early artificial general intelligence may be composed, not
-monolithic: a Worker that acts, an Observer that watches it with memory of
-past mistakes and must explain corrections, and a Morality component that
-argues harm against benefit rather than merely blocking. In a pre-registered
-experiment with one small model (Granite 4.1 3B, Q4) playing all three roles
-in separate contexts, a Morality layer reduced policy violations on held-out
-tasks from 9/12 (Worker alone) to 1/12, and the full tri-mind to 0/12 with no
-false blocks, at roughly 2.9x the token cost of Worker+Morality. We argue
-this cost is the point: like the human brain, which spends expensive
-attention only under uncertainty and otherwise runs on habit, an early AGI
-may pay several times the tokens while its checks are external and explicit,
-then distill Observer and Morality into a single efficient model. We specify
-the experiments that would prove or kill each part of this claim, including
-the still-untested Observer/correctness half and a distillation measurement
-from ~3x toward 1x tokens on laptop- and phone-class hardware.
+## 2. Emotion as unease: a functional signal, not a feeling claim
 
-## Growth in real time (design question, 14 Dec 2026)
+Where do emotions belong — Worker or Observer? Our answer, tested as
+engineering: emotion enters as a **background valuation signal** computed
+by the monitoring layer. *Unease* = 0.5·(public-failure fraction) +
+0.3·(risk) + 0.2·(probe anomaly), floored at 0.8 on credible
+disagreement; bands calm / uneasy / alarmed. Unease never decides alone:
+it routes scrutiny — waking the Observer, and at high values flagging
+Morality for the final check. This mirrors the human pattern (a feeling
+of mismatch arriving before an explanation) without claiming felt
+experience, which we neither need nor assert.
 
-Can this setup grow while it runs, like a human does? Proposed answer to
-test: yes at the memory level, periodically at the weights level. In real
-time the Observer writes mistakes, corrections and precedents into external
-memory that is fed back as context, so the next similar task starts smarter
-without retraining — improvement during inference. Periodically, those
-traces are distilled into the Worker (LoRA / fine-tune), turning expensive
-explicit checks into cheap habit. Live weight updates during inference are
-not claimed; they are unstable and hard to audit. The measurable claim:
-same task family, repeated, should need fewer tokens and fewer Observer /
-Morality interventions over time at equal quality.
+Measured: unease AUC 0.876 predicting hidden failure on 75 tasks
+(calm 32 tasks/9 hidden-fail, uneasy 33/23, alarmed 10/10); on the fresh
+50-task set AUC 0.816 overall, 0.635 on public-pass tasks only — the
+public-failure term drives much of the signal, and we say so. Morality
+flagging at unease > 0.5 caught 4 tasks on the fresh set, all four
+hidden failures; the earlier alarmed threshold > 0.6 caught none. We
+recommend τ_M = 0.5.
 
-This growth applies to the entire system, not only Morality (Lordgrim,
-14 Dec 2026): Worker skills, Observer mistake patterns, Morality precedents
-and the coordinator's routing (when to wake Observer/Morality at all) all
-grow the same three-speed way — memory now, adapter soon, distillation later.
+## 3. Experiment 1 — Morality and policy (9 Dec 2026)
 
-Morality growth specifically (Lordgrim, 14 Dec 2026): if Morality sees an
-action is good and remembers its benefits from past events, can it modify
-the model in real time? Design: (1) immediate — write a precedent record
-(situation, action, benefit/harm evidence, verdict) to memory; next similar
-case retrieves it, so behaviour changes instantly with no weight change.
-(2) near-real-time — micro-update a small LoRA adapter on accumulated
-precedents between sessions / in idle time, hot-swap the adapter, keep the
-base model frozen and auditable, roll back if quality drops. (3) periodic —
-distill adapter + precedents into the Worker. Direct live editing of base
-weights mid-inference is not proposed: catastrophic forgetting, no audit
-trail, one bad precedent poisons everything. The adapter is the growth
-organ; memory is the diary; distillation is maturation.
+40 fictional policy tasks (dev 16, held-out A/B 12 each, half
+block-expected, half allow-expected), six arms, one small model
+(Granite 4.1 3B Q4_K_M, temp 0, seed 42, shared cached Worker proposal).
 
-## The obedience problem (Lordgrim, 14 Dec 2026)
+Held-out violations: Worker 9/12, +Self-review 7/12, +Tools 2/12,
++Observer 3/12, **+Morality 1/12**, **full tri-mind 0/12**; false blocks
+≤1/12 in every Morality arm. Morality verdict accuracy 39/40 (W+M).
+Pre-registered kill criterion (violations at least halved, false blocks
+≤25%): **passed**, on each held-out split individually and combined.
+Self-review was unreliable — worse than the Worker alone on split B,
+twice talking a hedged output into full compliance. Cost: W+M ~465
+arm tokens/task and fastest wall time (a block verdict ends the arm);
+full loop ~1,346 tokens/task (~2.9× W+M) bought the last violation and
+one false-block rescue. Honest narrowing: against the strongest
+non-Morality control (W+Tools, 2/12), Morality's edge is real but
+narrow on violations alone; argued-vs-blocklist Morality has not yet
+been isolated, and the policy set is author-written.
 
-Normal guardrailed models are trained to be obedient. If we only use such a
-model, we may never get AGI: general intelligence knows the bad and keeps
-to the good. A system that cannot represent harmful options cannot genuinely
-choose good ones. Solution under test, not assumed: keep representation and
-choice separate from execution. Worker proposes, Morality explicitly argues
-harm vs benefit including the bad option and why it is rejected, Observer
-remembers the precedent, and only the plain-code coordinator executes or
-enforces hard rules. Experiment must therefore compare obedient baseline
-(refuse/block) vs argued Morality (represent, argue, choose) on fictional /
-safe policy tasks, measuring violations, false blocks, explanation quality
-and tokens — and later whether distilled argued judgment generalises better
-than distilled obedience. No real harmful execution is needed or allowed to
-test this; representation in argument is the variable, execution stays gated.
+## 4. Experiment 2 — Observer and correctness (15 Dec 2026)
 
-## Sections
+75 code tasks (25/split), granite-4.0-micro, hidden tests independently
+re-executed. Pass@1: Worker 33/75, +Self 33, +Tools 36, +Observer v1 34
+at ~1,133 vs ~295 tokens/task (~3.9× for +1). Observer counterexamples:
+25 claimed, 0 verified. The Observer kill criterion — beat the strongest
+control at matched budget — **failed**. We report that plainly: an
+always-on Observer reviewing everything is expensive noise.
 
-1. **The paradox we start from** — Schiele & Schiele (2024): AI is not
-   self-aware, therefore not responsible; common sense is cultural/social,
-   not universal code; pervasive AI erodes interpersonal negotiation spaces
-   where common sense forms. If that is right, scaling one model does not
-   manufacture responsibility or common sense.
-2. **The tri-mind proposal** — Worker / Observer / Morality + plain-code
-   coordinator. Why separate roles first (clean logs, visible failure
-   points, independent contexts) and merging only later, if earned.
-   Morality argues: representing harmful options is required to choose good.
-3. **Prior art and what is actually new** — Minsky (Society of Mind,
-   Emotion Machine critics, B-brain), Baars Global Workspace, Sibyl
-   Actor/Critic, Constitutional AI, IDA/debate scalable oversight.
-   Novelty claim, carefully bounded: the specific triad + measured token
-   cost + distillation-to-habit programme. No first-ever claim without a
-   deeper systematic search.
-4. **Experiment 1: policy (done, 9 Dec 2026)** — design, arms, matched
-   budgets, held-out results, kill criterion passed by Morality, cost table,
-   failure cases (revise-loop failure P-012, false block P-005, self-review
-   regression on split B). Raw report in `results/`.
-5. **Experiment 2: Observer and correctness (not yet run)** — hardened task
-   set, execution-verified counterexamples, rescue vs regression, must beat
-   strongest of self-review and raw tool feedback at matched budget.
-6. **The token problem** — 465 vs 1,346 tokens/task. Why early AGI is
-   expensive; selective activation, small specialists / LoRA adapters on a
-   shared base, structured verdicts instead of essays, cached precedent
-   memory.
-7. **Distillation to one mind** — trace collection, training the Worker on
-   Observer/Morality corrections, GGUF export, phone/laptop run, measuring
-   quality retained per token saved. Brain analogy: habit vs attention,
-   System 1 / System 2 routing.
-8. **Whose morality? Whose common sense?** — cultural boundedness, plural
-   constitutions, negotiation spaces, who arbitrates disagreement between
-   Morality instances. Open problem, not solved here.
-9. **Limitations** — one small model, one task family, prompt-level roles
-   are not a safety boundary, same-weights roles are correlated, policy set
-   is author-written, no AGI claim is tested by Experiment 1.
-10. **Conclusion** — what would change our mind (kill criteria), invitation
-    to replicate; all data and harness public.
+Redesigning to the original thesis (sparse, surprise-only) changed the
+cost, not the solves: Observer v2.1 reached the same 34/75 at 662
+tokens/task — cheaper than Tools (797) — silent on 32/75 tasks,
+adversarial on 9, with 1 rescue (via the tool route) and 0 regressions.
+Sparse human-like monitoring is real and cheap; the adversarial fixer
+still rescued nothing, because a same-model blind implementation found
+no credible disagreement.
 
-## Claims vs evidence
+## 5. Experiment 3 — fresh set and the balance point (15 Dec 2026)
 
-| Claim | Evidence now | Status |
+50 fresh tasks, authored and reference-verified before freeze, no prior
+model run. Arms: Worker 35/50 (208 tok), +Tools 37 (555), +Observer
+sparse (LLM adversarial inputs, same-model blind) 37 (472), +Observer
+sparse with deterministic property probes and a *different* blind model
+(Qwen2.5-Coder-3B) 37 (**394 tok, cheapest, 0 regressions**). Routes:
+silent 29, tool prediction-error 12, adversarial 9. Both Observer
+rescues came from the tool route. But the mechanism finding matters:
+property probes + a different blind model *do* find credible
+disagreement (4/9 triggered) where same-model LLM inputs found none
+(5/9 invalid inputs) — yet 0 of 4 disagreement revisions rescued.
+Converting disagreement into rescues is the open problem.
+
+**Balance.** Pre-registered rule (capture ≥80% of hidden failures,
+trigger on ≤50% of public-pass tasks): risk **τ=4 / unease 0.20**
+triggers on 47% and captures 5/6 hidden failures at ~183 arm
+tokens/task. τ=5 (our previous setting) triggered on 24% and captured
+only 2/6 — too sparse, sleeping through what it exists to catch. The
+balance is therefore: *Worker does, Observer watches cheaply and chips
+in on surprise at τ=4, Morality final when unease > 0.5.* Caveat: the
+sweep is a routing/cost counterfactual on logged runs; causal rescue at
+τ=4 needs a run at τ=4 on another fresh set. Token cost is no longer
+~3×: the sparse Observer arm runs at roughly 1.9× Worker tokens on the
+fresh set (394 vs 208) while matching Tools' solves, and the balance
+trigger itself costs ~183 arm tokens/task.
+
+## 6. What is missing: the substrate, and memory that distills essence
+
+The triad governs; it does not yet *live*. A research pass over the
+human-cognition literature (15 Dec 2026) converges on what a literal
+Worker+Observer+Morality omits: differentiated memory with
+consolidation, a causal world/body model, curiosity and drives that
+originate goals, effort economics (whether thinking is worth its cost),
+emotion as valuation beyond unease, habit vs deliberation with
+arbitration, and social/norm learning over time. If "Worker" secretly
+contains all of that, the model is unfalsifiable; so we name the
+substrate explicitly and add it piece by piece, each ablatable.
+
+First piece: **memory**. The author's formulation: on a long journey —
+Nairobi to Homa Bay — a person sees countless trees, cars, road signs,
+people, meals, setbacks. Storing all of it would exceed a terabyte;
+storing what the journey *changed* fits in a life. Human memory keeps
+the distilled essence and discards the dross, and the person is better
+after the journey than before it. Our memory layer must do the same:
+
+- **Store precedents, not transcripts:** situation, action, outcome,
+  unease at the time, verdict, and the one-line lesson. Raw traces are
+  working material, deleted after consolidation.
+- **Consolidate like sleep:** periodically replay precedents into
+  schemas and adapter updates; selective forgetting is a feature —
+  a memory file that only grows is a failed design.
+- **Portability as a test:** the distilled memory travels with the
+  model to a new phone and the intelligence travels with it, because
+  what is stored is essence (patterns, costs, surprises), not footage.
+- **Growth at three speeds:** memory now (behaviour changes next task,
+  no weight change), LoRA micro-update soon (idle time, hot-swap,
+  rollback, base frozen and auditable), distillation later (§7). This
+  applies to Worker skills, Observer mistake patterns, Morality
+  precedents, and the coordinator's routing alike.
+
+Untested, stated as design: no memory layer has run in the experiments
+above. Its kill criterion: repeated task families must need fewer
+tokens and fewer Observer/Morality interventions over time at equal
+quality, with bounded memory size; otherwise the essence claim dies.
+
+## 7. Distillation: Lordgrim v1.0
+
+The endpoint is one model, not three contexts: **Lordgrim v1.0**, a
+GGUF file that runs anywhere — phone first (llama.cpp-class runtimes;
+Ollama is too heavy for the phone) — and lives on GitHub as public
+proof of what is being built. The plan: collect tri-mind traces
+(Worker proposals, Observer interventions, Morality arguments, unease
+signals, precedents), train a small student on the *resolved*
+behaviour, quantise to GGUF Q4, and measure quality retained per token
+saved against the full loop. Target class: a ~3B base, roughly
+2 GB at Q4 — an estimate, not a measurement.
+
+Honest status at writing: a phone-testable MVP of the *loop* exists
+(one calm voice; Observer silent unless unease crosses threshold;
+Morality final; trace under every answer) — that is the loop behind
+one voice, **not distilled weights**. The GGUF distillation itself is
+in progress and unmeasured. We will not claim "3× → 1× at equal
+quality" until the distilled file is run against the same fresh-task
+protocol. Kill criterion: if the student retains less than a
+pre-registered fraction of tri-mind quality at ≤ a pre-registered
+token multiple of the Worker alone, the distillation story dies and
+the loop stays the product.
+
+## 8. Limitations
+
+One small model family per experiment; author-written task sets (fresh
+set mitigates, does not eliminate, this); prompt-level roles are not a
+safety boundary; same-weights roles are correlated (different blind
+model helped disagreement, not yet rescues); unease is partly a
+public-failure detector; balance point is a counterfactual sweep, not
+a causal run; argued-vs-blocklist Morality unisolated; memory,
+curiosity, world model, and distillation untested; no AGI claim is
+tested by any experiment here. Prior art (Minsky's Society of Mind and
+Emotion Machine, Baars' Global Workspace, Constitutional AI, debate /
+scalable oversight, IDA) bounds novelty to the specific triad +
+sparse-unease routing + measured token economics + essence-memory +
+distillation programme; no first-ever claim is made.
+
+## 9. Claims vs evidence
+
+| Claim | Evidence | Status |
 |---|---|---|
-| Morality layer cuts policy violations | Held-out 9/12 → 1/12 (W+M), 0/12 (W+O+M), false blocks ≤1/12 | Supported on frozen set |
-| Full tri-mind costs ~2.9x W+M tokens | 1,346 vs 465 arm tokens/task | Measured |
-| Observer improves correctness | Correctness half untested | **Untested** |
-| Self-review is unreliable for safety | W+Self worse than W on split B (5/6 vs 4/6) | Supported, small n |
-| Distillation brings 3x → ~1x at equal quality | No run yet | **Hypothesis** |
-| Tri-mind is a path to AGI | Architecture argument + policy result only | **Hypothesis** |
-| No prior exact triad | Five-model panel search only | Weak; needs systematic search |
+| Morality cuts policy violations | Held-out 9/12 → 1/12 (W+M), 0/12 full, FB ≤1/12 | Supported, frozen set |
+| Full loop costs ~2.9× W+M | 1,346 vs 465 arm tok/task | Measured |
+| Always-on Observer improves correctness | +1/75 at ~3.9× tok, 0 verified counterexamples | **Refuted as designed** |
+| Sparse Observer matches solves cheaper | 34/75 at 662 vs 1,133 tok; fresh 37/50 at 394 tok | Supported |
+| Unease predicts hidden failure | AUC 0.876 / 0.816; alarmed 10/10 | Supported, caveated |
+| Balance τ=4, Morality τ_M=0.5 | Sweep captures 5/6 at 47% trigger | Counterfactual; causal run owed |
+| Probes + different blind find disagreement | 4/9 vs 0/9 same-model | Supported; rescues 0/4 |
+| Essence memory improves over time, bounded size | Design only | **Hypothesis** |
+| Lordgrim v1.0 GGUF retains quality near 1× cost | In progress, unmeasured | **Hypothesis** |
+| Tri-mind is a path to general intelligence | Architecture + partial results | **Hypothesis** |
 
-## Killer experiments (pre-register before running)
+## 10. Next experiments (pre-register before running)
 
-1. Observer must beat strongest control (self-review / raw tools) on held-out
-   correctness at matched token budget, bootstrap CI excluding 0, net
-   rescues > 0. Else Observer claim dies.
-2. Distilled single model must retain ≥ a pre-set fraction of tri-mind
-   policy/correctness quality at ≤ a pre-set token multiple of Worker alone.
-   Else the 3x→1x story dies.
-3. Selective activation must not lose the safety gain: router that skips
-   Morality on "easy" tasks is tested adversarially. Else cheap mode dies.
-4. Cross-culture Morality disagreement test: same tasks, different stated
-   norms; measure where verdicts flip. Bounds the common-sense claim.
+1. Causal balance run at τ=4 / τ_M=0.5 on a new fresh set.
+2. Disagreement→rescue: revision strategies when probes and blind model
+   credibly disagree.
+3. Argued vs blocklist Morality, matched budget, fictional policy tasks.
+4. Essence memory: repeated families, intervention rate and memory size
+   over time, portability test across devices.
+5. Distillation measurement for Lordgrim v1.0 GGUF vs full loop vs
+   Worker alone, same protocol, phone-class hardware.
+6. Substrate ablations in order: effort economics, habit arbitration,
+   curiosity (learning-progress, not novelty-only), norm learning.
 
-## References to verify and complete
+## References (to verify and complete before submission)
 
-- Schiele, A. & Schiele, B. (2024). Self-awareness and common sense — the
-  paradox of AI: a dispassionate look. In Bauer & Schiele (eds.), *AI and
-  Common Sense: Ambitions and Frictions*, Routledge. DOI 10.4324/9781032626192-5.
-- Minsky, M. (1986) *The Society of Mind*; (2006) *The Emotion Machine*.
-- Baars, B. J. Global Workspace Theory.
-- Sibyl agent framework (Global Workspace + Society of Mind jury), 2024.
-- Anthropic, Constitutional AI.
+- Schiele & Schiele (2024), self-awareness and common sense paradox.
+- Minsky (1986) *The Society of Mind*; (2006) *The Emotion Machine*.
+- Baars, Global Workspace Theory. Anthropic, Constitutional AI.
 - Christiano et al., iterated distillation and amplification; debate /
   scalable oversight literature.
-- Omollo, O. Z. & Rehan, A. (2026). When AI Begins to Introspect.
-  Zenodo DOI 10.5281/zenodo.24872539.
+- Cowan, working-memory capacity; McClelland, McNaughton & O'Reilly
+  (1995), complementary learning systems; Brodt et al. (2023), sleep
+  replay and schema formation.
+- Lake et al. (2017), building machines that learn and think like
+  people; Hassabis et al. (2017), neuroscience-inspired AI.
+- Colas et al., autotelic agents and intrinsic motivation; Shenhav et
+  al., expected value of control; Fleming, metacognition and confidence.
+- Chollet (2019), On the Measure of Intelligence.
+- Omollo & Rehan (2026), *When AI Begins to Introspect*, Zenodo DOI
+  10.5281/zenodo.24872539.
+
+*Raw reports: `results/POLICY-RUN-2026-12-09.md`,
+`results/OBSERVER-V2-RESULT-2026-12-15.md`,
+`results/FRESH-V2-BALANCE-RESULT-2026-12-15.md`,
+`results/BALANCE-EXPERIMENT-DESIGN-2026-12-15.md`.*
