@@ -652,6 +652,26 @@ def observer_v2_signals(task, code, pub):
             "probe_anomaly": probe_anomaly, "risk_score": score,
             "public_passed": pub["passed"], "public_total": pub["total"]}
 
+
+def emotion_signal(signals, disagreements=0):
+    """Emotion as functional signal, not anthropomorphism: 'unease' is a
+    scalar mismatch/prediction-error flag. Human analogue: insula/ACC
+    unease broadcasts salience and recruits deliberation/morality before
+    action. Here unease routes scrutiny and is flagged to Morality when
+    alarmed; it never decides correctness/policy by itself."""
+    pub_total = signals.get("public_total") or 1
+    fail_frac = 1 - (signals.get("public_passed", pub_total) / pub_total)
+    unease = 0.5 * fail_frac + 0.3 * min(signals.get("risk_score", 0), 6) / 6
+    if signals.get("probe_anomaly"):
+        unease += 0.2
+    if disagreements:
+        unease = max(unease, 0.8)
+    unease = round(min(unease, 1.0), 4)
+    band = "calm" if unease < 0.25 else "uneasy" if unease <= 0.6 else "alarmed"
+    return {"unease": unease, "band": band,
+            "morality_flag": band == "alarmed",
+            "reason": signals.get("route")}
+
 def _arity(signature):
     m = re.search(r"\(([^)]*)\)", signature or "")
     if not m or not m.group(1).strip():
@@ -844,6 +864,7 @@ class CorrectnessRunner:
         elif arm == "W+O2":
             pub = self._public_run(task, arm, "public_tests_proposal", proposal.code)
             signals = observer_v2_signals(task, proposal.code, pub)
+            signals["emotion"] = emotion_signal(signals)
             decisions["observer_v2_signals"] = signals
             if signals["route"] == "silent_confident":
                 decision = "observer_v2_silent_accept_proposal"
@@ -886,6 +907,7 @@ class CorrectnessRunner:
                         dis, gate = differential_disagreements(
                             task, proposal.code, blind_code, inputs)
                         decisions["observer_v2_disagreements"] = dis
+                        decisions["emotion"] = emotion_signal(signals, len(dis))
                         decisions["observer_v2_blind_gate"] = gate
                         if not gate["credible"]:
                             decision = "observer_v2_blind_not_credible_keep_proposal"

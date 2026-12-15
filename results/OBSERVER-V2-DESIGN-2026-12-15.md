@@ -28,3 +28,12 @@ W · W+Tools · W+O2, shared proposal, granite-4.0-micro, temp 0, seed 42,
 Kaggle preinstalled stack. Success = W+O2 >= W+Tools solves at lower mean
 total tokens than W+O v1 (1,133) and ideally <= W+Tools (797); route
 distribution + disagreement precision reported either way. Paper untouched.
+
+## Emotion as functional signal (Lordgrim, 15 Dec evening)
+Unease = 0.5*public-failure-fraction + 0.3*min(risk,6)/6 + 0.2*probe-anomaly,
+floored at 0.8 on differential disagreement. Bands calm/uneasy/alarmed;
+alarmed flags Morality (recruit deliberation before action, human insula/ACC
+analogue). Unease routes scrutiny, never decides alone. Test tonight:
+does unease predict hidden failure in the v2 run (calibration/AUC by band)?
+Note: Kaggle v4 was pushed before this logging field; unease is recomputed
+post-hoc from its logged signals with this identical formula.
