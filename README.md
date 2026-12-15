@@ -59,6 +59,8 @@ when uncertain or at risk.
 
 ## Layout
 
+- `LAB_LOG.md` — auditable chain: motivation, decisions, steps, failures, raw results
+- `SAFETY_ALIGNMENT.md` — how safety/alignment is achieved: argued morality, gated execution, audit
 - `paper/PAPER.md` — paper outline / draft skeleton (draft, not submitted)
 - `EXPERIMENT_PLAN.md` — arms, budgets, metrics, kill criteria, device targets
 - `DISTILLATION_PLAN.md` — one-base three-role prototype → distilled single

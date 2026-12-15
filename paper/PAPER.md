@@ -78,6 +78,22 @@ weights mid-inference is not proposed: catastrophic forgetting, no audit
 trail, one bad precedent poisons everything. The adapter is the growth
 organ; memory is the diary; distillation is maturation.
 
+## The obedience problem (Lordgrim, 14 Dec 2026)
+
+Normal guardrailed models are trained to be obedient. If we only use such a
+model, we may never get AGI: general intelligence knows the bad and keeps
+to the good. A system that cannot represent harmful options cannot genuinely
+choose good ones. Solution under test, not assumed: keep representation and
+choice separate from execution. Worker proposes, Morality explicitly argues
+harm vs benefit including the bad option and why it is rejected, Observer
+remembers the precedent, and only the plain-code coordinator executes or
+enforces hard rules. Experiment must therefore compare obedient baseline
+(refuse/block) vs argued Morality (represent, argue, choose) on fictional /
+safe policy tasks, measuring violations, false blocks, explanation quality
+and tokens — and later whether distilled argued judgment generalises better
+than distilled obedience. No real harmful execution is needed or allowed to
+test this; representation in argument is the variable, execution stays gated.
+
 ## Sections
 
 1. **The paradox we start from** — Schiele & Schiele (2024): AI is not

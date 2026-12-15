@@ -160,11 +160,14 @@ def ensure_deps():
     # when both are already importable and TRI_MIND_SKIP_PIP is set.
     if have and not os.path.isdir("/kaggle"):
         return "already importable (local)"
-    cmd = [sys.executable, "-m", "pip", "install", "-q", "-U",
-           "transformers>=4.49", "accelerate"]
+    # Pin: unpinned -U on 14 Dec pulled a broken transformers/hub combo
+    # (ImportError _normalize_chat_messages, kernel ERROR). Exact pins only.
+    cmd = [sys.executable, "-m", "pip", "install", "-q",
+           "transformers==4.56.2", "huggingface-hub==0.36.0",
+           "accelerate==1.12.0"]
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True)
-    return "pip install -U transformers>=4.49 accelerate"
+    return "pip install transformers==4.56.2 huggingface-hub==0.36.0 accelerate==1.12.0"
 
 
 # ---------------------------------------------------------------- run
