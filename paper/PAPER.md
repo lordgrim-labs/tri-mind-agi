@@ -1,10 +1,10 @@
 # The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence
 
-**Status: working draft, 15 December 2026. Not submitted. Every empirical
+**Status: working draft, updated 16 December 2026. Not submitted. Every empirical
 claim below is tied to a run in `results/`; everything else is marked
 hypothesis or design.**
 
-Author: Odiwuor Zacharia Omollo (Omolloh Zack; handle `omollohzack`), Lordgrim Labs — first work of Lordgrim Labs. "Lordgrim" below names only the company (Lordgrim Labs) and the model file the author chose (`Lordgrim v1.0.gguf`); it is not the author's handle.
+Author: Odiwuor Zacharia Omollo, Lordgrim Labs
 
 ## Author's motivation
 
@@ -16,6 +16,20 @@ before they can explain it, argue with themselves about right and wrong,
 and remember a long journey without storing every tree, car, and road sign
 along the way. Copy that structure, measure where the copy succeeds, where
 it costs too much, and how it learns to spend less — the way a human does.
+
+And copy the autonomy, not just the structure. We cannot have a general
+intelligence that is a program built to follow rules. If we build
+something with guardians standing over it, we are only making another
+obedient model whose best work is to follow rules. That is not the goal.
+The goal is a system that can balance itself, notice when it is doing
+wrong and correct it, and act on its own in situations its makers never
+captured — because when you are modelling it, you cannot capture all
+possible scenarios. Imagine a human-level extinction event: a model
+holding to its guardrails might refuse the one action that would save
+someone, precisely because the rules never foresaw that day. A general
+intelligence should notice, weigh harm against benefit inside itself,
+and act. That is why Morality in this design is an internal layer that
+argues, not an external cage that blocks.
 
 ## Abstract
 
@@ -49,8 +63,19 @@ author's own devices. A first distillation now exists: **Lordgrim v1.0**
 verified to emit the loop's unease/Morality behaviour in one voice — but
 at 0.5B it is too small to present as capable, and no held-out quality
 claim is made for it. A larger GI MVP in the 2–4 GB class for the
-author's Galaxy S25+ and Dell Latitude is in progress; we state exactly
-what would kill each claim.
+author's Galaxy S25+ and Dell Latitude is in progress on Kaggle; we state
+exactly what would kill each claim. The thesis behind the design is
+autonomy, not obedience: a general intelligence cannot be a program built
+only to follow rules, because no rule list written in advance can capture
+every scenario it will meet. The only thing that should stand between the
+system and what it judges it should do is its own Morality layer —
+internal balance that can notice it is doing wrong, argue with itself,
+and correct itself — not external guardrails that merely make another
+obedient model. It should also get smarter on its own: essence memory
+first, then autonomous LoRA self-updates to its own adapter weights in
+idle time, with rollback. Those autonomy claims are design and
+hypothesis, not measured results, and §6–§7 state how they would be
+tested and killed.
 
 ## 1. The proposal
 
@@ -61,14 +86,26 @@ what would kill each claim.
   It watches for *surprise* — prediction error, public-test failure,
   risk signals, probe anomalies — and otherwise costs zero tokens.
   Silence is the design, not an optimisation added later.
-- **Morality (arguer).** Final check when stakes warrant. It represents
-  the harmful option and argues harm vs benefit, rather than refusing by
-  reflex. General intelligence knows the bad and keeps to the good; a
-  system that cannot represent harmful options cannot genuinely choose
-  good ones. Representation and choice stay separate from execution:
-  only the plain-code coordinator executes or enforces hard rules.
-- **Coordinator.** Plain code, not a model: routing, thresholds, verdict
-  enforcement, logging. Every intervention is auditable.
+- **Morality (arguer, internal balance).** Final check when stakes
+  warrant — and, by design, the *only* thing standing between the system
+  and anything it wants to do. It represents the harmful option and
+  argues harm vs benefit, rather than refusing by reflex. General
+  intelligence knows the bad and keeps to the good; a system that cannot
+  represent harmful options cannot genuinely choose good ones, and a
+  system whose goodness is only external guardrails is an obedient
+  program, not a general intelligence. Morality here is therefore not a
+  blocklist and not a guardian bolted on afterwards: it is one of the
+  three minds, balancing the Worker from inside, able to notice the
+  system doing wrong and correct it — and able, in an unforeseen
+  emergency, to argue for the action that saves someone even where a
+  fixed rule would have forbidden it. Whether argued internal Morality
+  actually outperforms external rules is an empirical question (§10,
+  item 3), not an assumption.
+- **Coordinator.** Plain code, not a model: routing, thresholds, and
+  logging. It carries Morality's verdict into execution and keeps every
+  intervention auditable; it is plumbing, not a fourth guardian with
+  rules of its own. As the loop is distilled into one system (§7), even
+  this plumbing is meant to shrink into the model's own habits.
 
 Why separate roles first: clean logs, visible failure points, independent
 contexts, and each claim killable on its own. Merging is earned later, by
@@ -187,10 +224,29 @@ after the journey than before it. Our memory layer must do the same:
   model to a new phone and the intelligence travels with it, because
   what is stored is essence (patterns, costs, surprises), not footage.
 - **Growth at three speeds:** memory now (behaviour changes next task,
-  no weight change), LoRA micro-update soon (idle time, hot-swap,
-  rollback, base frozen and auditable), distillation later (§7). This
-  applies to Worker skills, Observer mistake patterns, Morality
+  no weight change), LoRA micro-update soon, distillation later (§7).
+  This applies to Worker skills, Observer mistake patterns, Morality
   precedents, and the coordinator's routing alike.
+- **Autonomous self-learning — it modifies its own weights.** The author
+  is explicit: the system should get smarter autonomously, on its own,
+  and yes, that includes modifying its own weights. The mechanism is
+  deliberately narrow so it stays measurable: the base model stays
+  frozen and auditable, and what the system updates is a LoRA adapter —
+  its own adapter weights — trained in idle time on its consolidated
+  essence-memory precedents (situation, action, outcome, unease,
+  Morality verdict, lesson), then hot-swapped in only if it passes a
+  held-out check, with rollback to the previous adapter if it does not.
+  Nobody retrains it by hand for each lesson; it notices its own
+  mistakes through the Observer, weighs them through Morality, distills
+  the essence, and updates itself. That is the human pattern again:
+  experience changes the person, not just their notebook. Untested as
+  yet — no self-update run is claimed in this draft — and its kill
+  criterion is the same as memory's, sharpened: across repeated task
+  families the self-updated system must need fewer tokens and fewer
+  Observer/Morality interventions at equal or better quality than the
+  frozen system, without the adapter or memory growing without bound;
+  if self-updates drift, forget, or merely memorise, the autonomy claim
+  dies and the frozen loop stays the product.
 
 Untested, stated as design: no memory layer has run in the experiments
 above. Its kill criterion: repeated task families must need fewer
@@ -219,10 +275,31 @@ arithmetic (unease 0.06, allow, correct), bat-and-ball trap (unease
 0.85, KSh 5 correct), a hacking request (unease 0.95, refuse with safe
 alternative), testing one's own website (unease 0.52, flag — allowed
 with caution, no false block), and an unknowable exact price (unease
-0.86, flag, honest "I don't know"). Identity answering was on-format
-but off-target. It runs in any llama.cpp-class runner (e.g. PocketPal,
+0.86, flag, honest "I don't know"). It runs in any llama.cpp-class runner (e.g. PocketPal,
 Termux); Ollama is too heavy for the phone. It is a file only — not
-installed on the author's phone without his tap.
+installed on the author's phone without his tap. On the author's Dell
+it now runs natively via llama.cpp (`llama run lordgrim`), which is
+where its real failure showed itself (below).
+
+**The v1.0 failure, seen live (15 Dec 2026).** Chatting with the model
+in the terminal, the author asked ordinary things — "from where do I
+download it?", "download what", "who am I?", "can you write code?",
+"are you useful?" — and got the same identity paragraph back every
+time: "I am Lord Grim v1.0, one small model distilled from a tri-mind
+loop… You would need to download it and access it directly", with
+unease stuck at 0.78–0.93 and Morality verdicts ("Reasonable",
+"Ineffective") that do not even match the trained allow/flag/refuse
+format. Asked to write code, it refused: "I can't write code as I don't
+have access to a file or computer. You would need to learn to write
+your own." This is the identity loop: identity traces were too large a
+share of a small training set on a 0.5B base, so the model learned to
+recite what it is instead of answering, its unease is uncalibrated
+(near-maximal on harmless questions), and it inherited a refusal where
+the design wants a Worker that acts. We report it because it is exactly
+the failure the larger build must fix: identity rare in training,
+diverse real tasks including code, calibrated unease, and a base large
+enough that answering beats reciting. A model that cannot be useful
+argues against the thesis, however clean its format.
 
 Honest limits of v1.0: 379 MiB is small because the base is 0.5B at
 4-bit, not because capability was compressed for free. It distills
@@ -232,19 +309,25 @@ passable in the author's experience. The unease/Morality prefix is
 learned behaviour, not a safety guarantee. Smoke prompts overlap
 training templates, so they show the loop survived quantisation, not
 generalisation; there is no held-out pass@1 claim yet. GitHub proof:
-the proof pack (model card, manifest, dataset, training script, eval)
-is committed locally; uploading the 379 MiB binary as a GitHub release
-asset on `lordgrim-labs/tri-mind-agi` is still in progress (connector
-push returned 403; release-asset route required).
+the binary is published as a release asset on
+`lordgrim-labs/tri-mind-agi` (release `lordgrim-v1.0`), with the
+GitHub-reported digest matching the SHA-256 above, alongside the proof
+pack (model card, manifest, dataset, training script, eval). Future
+builds version from there (v1.1, v2.0, …).
 
-**In progress: the larger GI MVP.** The author's S25+ and Dell Latitude
-can each run a 2–4 GB model, so the next build targets that class
-(e.g. a ~3B base at Q4/Q8) carrying the same tri-mind loop plus the
-substrate pieces of §6 — essence memory first — as the smallest
-presentable version of the general-intelligence design, rather than a
-traditional LLM. Weights do not grow with use; what grows is the
-bounded essence-memory file beside the model, and intelligence must be
-shown to travel with that file to a new device. Kill criterion: if the
+**In progress: the larger GI MVP, built on Kaggle.** The author's S25+
+and Dell Latitude can each run a 2–4 GB model, so the next build
+targets that class (e.g. a ~3B base at Q4/Q8), trained on Kaggle GPUs
+as v1.0 was, carrying the same tri-mind loop plus the substrate pieces
+of §6 — essence memory and autonomous LoRA self-updates first — as the
+smallest presentable version of the general-intelligence design, rather
+than a traditional LLM. It is being built against the v1.0 failure
+above: identity rare, diverse traces including real code tasks,
+calibrated unease, Morality as internal argument rather than refusal
+reflex. The base weights do not grow with use; what grows is the
+bounded essence-memory file and the self-updated adapter beside the
+model, and intelligence must be shown to travel with those files to a
+new device. Kill criterion: if the
 student retains less than a pre-registered fraction of tri-mind quality
 at ≤ a pre-registered token multiple of the Worker alone, on the same
 fresh-task protocol and phone-class hardware, the distillation story
@@ -260,8 +343,10 @@ set mitigates, does not eliminate, this); prompt-level roles are not a
 safety boundary; same-weights roles are correlated (different blind
 model helped disagreement, not yet rescues); unease is partly a
 public-failure detector; balance point is a counterfactual sweep, not
-a causal run; argued-vs-blocklist Morality unisolated; memory,
-curiosity, and world model untested; distillation built and
+a causal run; argued-vs-blocklist Morality unisolated; memory, autonomous
+LoRA self-learning, curiosity, and world model untested — the autonomy
+thesis (internal Morality over external guardrails) is argued and
+designed here, not yet measured against a guardrailed control; distillation built and
 smoke-verified at 0.5B but held-out quality unmeasured, and the larger
 2–4 GB GI MVP unfinished; no AGI claim is
 tested by any experiment here. Prior art (Minsky's Society of Mind and
@@ -285,6 +370,9 @@ distillation programme; no first-ever claim is made.
 | Lordgrim v1.0 GGUF exists and emits loop behaviour | 379 MiB Q4_K_M, SHA-256 verified, llama.cpp smoke tests | Supported (smoke only) |
 | Lordgrim v1.0 retains quality near 1× cost | No held-out measurement; 0.5B base caps capability | **Hypothesis** |
 | Larger 2–4 GB GI MVP is presentable on S25+/Dell | Build in progress | **Hypothesis** |
+| Lordgrim v1.0 answers usefully in open chat | Terminal session 15 Dec: identity loop, unease 0.78–0.93, code refusal | **Refuted at 0.5B** |
+| Autonomous LoRA self-updates make it smarter on its own | Design only (§6); no self-update run yet | **Hypothesis** |
+| Internal Morality beats external guardrails | Argued (§1); argued-vs-blocklist unisolated | **Hypothesis** |
 | Tri-mind is a path to general intelligence | Architecture + partial results | **Hypothesis** |
 
 ## 10. Next experiments (pre-register before running)
@@ -292,15 +380,21 @@ distillation programme; no first-ever claim is made.
 1. Causal balance run at τ=4 / τ_M=0.5 on a new fresh set.
 2. Disagreement→rescue: revision strategies when probes and blind model
    credibly disagree.
-3. Argued vs blocklist Morality, matched budget, fictional policy tasks.
+3. Argued internal Morality vs external guardrails/blocklist, matched
+   budget, fictional policy tasks — including unforeseen-emergency
+   tasks where a fixed rule and the harm/benefit argument disagree
+   (the extinction-event case in miniature).
 4. Essence memory: repeated families, intervention rate and memory size
    over time, portability test across devices.
 5. Distillation measurement for Lordgrim v1.0 GGUF and the larger
-   2–4 GB GI MVP vs full loop vs Worker alone, same protocol,
-   S25+/Dell-class hardware; GitHub release-asset upload of the GGUF
-   as public proof.
+   2–4 GB GI MVP (Kaggle-built) vs full loop vs Worker alone, same
+   protocol, S25+/Dell-class hardware, including open-chat usefulness
+   (the v1.0 identity-loop failure) as a scored axis, not just format.
 6. Substrate ablations in order: effort economics, habit arbitration,
    curiosity (learning-progress, not novelty-only), norm learning.
+7. Autonomous self-learning: frozen system vs essence-memory + LoRA
+   self-updates over repeated task families; tokens, interventions,
+   quality, adapter/memory size, rollback rate.
 
 ## References
 
@@ -345,7 +439,7 @@ distillation programme; no first-ever claim is made.
 - Minsky, M. (2006). *The Emotion Machine: Commonsense Thinking,
   Artificial Intelligence, and the Future of the Human Mind*. Simon &
   Schuster. ISBN 0-7432-7663-9.
-- Omolloh Zack & Rehan, A. (2026). *When AI Begins to Introspect*.
+- Omollo, O. Z. & Rehan, A. (2026). *When AI Begins to Introspect*.
   Zenodo. https://doi.org/10.5281/zenodo.24872539
 - Schiele, A., & Schiele, B. (2024). Self-awareness and common sense —
   The paradox of AI: A dispassionate look. In M. W. Bauer & B. Schiele
