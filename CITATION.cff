@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Tri-Mind AGI: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence"
+type: software
+authors:
+  - family-names: Omollo
+    given-names: Odiwuor Zacharia
+    alias: Omolloh Zack
+repository-code: "https://github.com/lordgrim-labs/tri-mind-agi"
+url: "https://github.com/lordgrim-labs/tri-mind-agi"
+abstract: "Open research prototype toward general intelligence: a Worker that acts, a sparse Observer that chips in only on surprise/unease, and a Morality component that argues harm against benefit, distilled into one efficient on-device GGUF model with essence memory. Early prototype, not AGI; measured results and kill criteria included."
+keywords:
+  - artificial general intelligence
+  - AGI
+  - tri-mind
+  - sparse observer
+  - metacognition
+  - AI morality
+  - AI alignment
+  - model distillation
+  - GGUF
+  - on-device AI
+date-released: 2026-12-14
