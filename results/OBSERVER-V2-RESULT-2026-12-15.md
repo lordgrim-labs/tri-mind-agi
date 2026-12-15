@@ -28,3 +28,16 @@ fraction, which alone predicts much of this.
 
 Fix for v2.1 rerun tonight: <=4 short inputs, 192-token cap, sparse
 trigger risk>=5 (adversarial ~9/41 public-pass). Paper untouched.
+
+## V2.1 sparse rerun (Kaggle v5, 17:34–18:13 UTC, independently re-scored)
+W 33/75 (295 tok) · W+Tools 36/75 (797) · W+O2.1 34/75 (662 tok, 1 rescue,
+0 regressions). Routes: tools 34, silent 32, adversarial 9 (invalid 3,
+no disagreement 6, disagreement revision 0).
+Sparse human-like monitoring works on cost: 662 < Tools 797 < v2 974 <
+v1 1,133, same 34 solves. But adversarial Observer still rescues nothing:
+blind differential found no credible disagreement on triggered tasks.
+Honest thesis read: Observer-as-monitor + unease signal (AUC 0.876,
+alarmed 10/10 hidden-fail) is real and cheap; Observer-as-fixer via
+same-model adversarial inputs is not yet earning solves. Morality remains
+the proven lane. Next: fresh task set, stronger/different blind model or
+deterministic property probes; do not claim Observer correctness gain.
