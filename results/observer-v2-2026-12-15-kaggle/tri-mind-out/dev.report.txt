@@ -1,0 +1,9 @@
+run_id=20261215T163658Z-6bc22537  (hidden tests re-executed by scorer)
+
+| arm | n | pass@1 | rescues | regressions | rescue rate | regression rate | mean arm tok | mean total tok | tok/solved |
+|---|---|---|---|---|---|---|---|---|---|
+| W | 25 | 0.36 | 0 | 0 | 0.0 | 0.0 | 0.0 | 296.8 | 824.3 |
+| W+Tools | 25 | 0.44 | 2 | 0 | 0.125 | 0.0 | 489.9 | 786.7 | 1787.9 |
+| W+O2 | 25 | 0.36 | 0 | 0 | 0.0 | 0.0 | 754.0 | 1050.7 | 2918.7 |
+
+Observer counterexamples: claimed 0, verified_true 0, verified_false 0, unverifiable 0, precision None

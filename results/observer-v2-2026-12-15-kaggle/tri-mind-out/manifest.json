@@ -1,0 +1,70 @@
+{
+  "started_utc": "2026-12-15T16:35:41Z",
+  "mock": false,
+  "model": "ibm-granite/granite-4.0-micro",
+  "splits": [
+    "dev",
+    "A",
+    "B"
+  ],
+  "limit": null,
+  "arms": [
+    "W",
+    "W+Tools",
+    "W+O2"
+  ],
+  "seed": 42,
+  "temperature": 0.0,
+  "provenance": {
+    "source": "embedded by kaggle/build_standalone.py",
+    "repo_commit_at_build": "8d9158593242b7f0ca8eb0fe5d94b60af392987f",
+    "correctness_py_sha256": "8e7d4718d345ae554d3981da56bb8dce1ab7795ae9743088db8bbefc31ab292b",
+    "tasks_file_sha256_before_strip": "ef5c9e75788274facaf93965bb2238fd5563d980a31228faf77591c50c8a05d2",
+    "tasks_embedded": 75,
+    "splits": {
+      "dev": 25,
+      "A": 25,
+      "B": 25
+    },
+    "stripped_fields_per_task": [
+      "reference",
+      "reference_solution",
+      "spec"
+    ],
+    "stripped_field_count": 225
+  },
+  "per_split_wall_s": {
+    "dev": 1031.6,
+    "A": 1015.5,
+    "B": 913.1
+  },
+  "deps": {
+    "strategy": "preinstalled stack, no pip install",
+    "versions": {
+      "python": "3.13.16",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "huggingface_hub": "1.33.0",
+      "model_type_checked": "granitemoehybrid"
+    }
+  },
+  "versions": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "accelerate": "1.15.0",
+    "huggingface_hub": "1.33.0",
+    "model_type_checked": "granitemoehybrid"
+  },
+  "cuda": {
+    "available": true,
+    "devices": [
+      "Tesla T4",
+      "Tesla T4"
+    ]
+  },
+  "dtype": "torch.float16",
+  "device": "cuda:0",
+  "finished_utc": "2026-12-15T17:28:01Z"
+}
