@@ -53,7 +53,7 @@ import uuid
 _EMBEDDED_B64 = ""
 
 DEFAULT_MODEL = "ibm-granite/granite-4.0-micro"
-ARMS = ["W", "W+Self", "W+Tools", "W+O"]
+ARMS = ["W", "W+Tools", "W+O2"]
 
 
 # ---------------------------------------------------------------- payload

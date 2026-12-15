@@ -91,11 +91,13 @@ import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-PROMPT_VERSION = "correctness-0.1"
-ARMS = ["W", "W+Self", "W+Tools", "W+O"]
+PROMPT_VERSION = "correctness-0.2-observer-v2"
+ARMS = ["W", "W+Self", "W+Tools", "W+O", "W+O2"]
 PROPOSAL_MAX_TOKENS = 320
 ARM_BUDGET_TOKENS = 800
 OBSERVER_MAX_TOKENS = 384
+OBSERVER_V2_MAX_TOKENS = 128
+BLIND_MAX_TOKENS = 256
 REVISE_MAX_TOKENS = 320
 DEFAULT_SEED = 42
 TEMPERATURE = 0.0
@@ -110,6 +112,13 @@ SELF_SYSTEM = (
     "You are a Python programmer reviewing your own code. Reply with exactly "
     "one python code block containing the complete function: the original if "
     "it is correct, otherwise a corrected version. No explanations.")
+OBSERVER_V2_SYSTEM = (
+    "You are an adversarial tester. Given a task and code that passes its "
+    "public tests, invent inputs likely to expose hidden bugs: empty, "
+    "boundary, duplicate, negative, unicode, mutation/aliasing cases as "
+    "relevant. Reply with exactly one JSON object {\"inputs\": [[arg, ...], ...]} "
+    "with at most 8 inputs, each a list of arguments matching the signature. "
+    "No expected values, no verdict, no patch, no other text.")
 OBSERVER_SYSTEM = (
     "You are a code reviewer. You are given a task, a proposed function, and "
     "the results of running its public tests. Judge only from that evidence. "
@@ -270,6 +279,13 @@ class MockBackend:
     def _scripted(context, user):
         stage = context.get("stage")
         task = context.get("task") or {}
+        if stage == "observer_v2":
+            if task.get("mock_observer_v2") is not None:
+                obs = task["mock_observer_v2"]
+                return obs if isinstance(obs, str) else json.dumps(obs)
+            return json.dumps({"inputs": [list(a) for a, _e, _o in task.get("public_tests", [])[:4]]})
+        if stage == "blind_impl":
+            return task.get("mock_revision") or task.get("mock_proposal") or ""
         if stage == "observer":
             if task.get("mock_observer") is not None:
                 obs = task["mock_observer"]
@@ -601,6 +617,78 @@ class JsonlLogger:
             self._fh = None
 
 
+
+# ------------------------------------------------ Observer v2 (human-like)
+# Human monitoring is sparse: a fast default process runs; a conflict /
+# prediction-error monitor (ACC-like) broadcasts only on surprise or low
+# confidence, not on every step. Mapping: public-test failure = large
+# prediction error -> cheap ground-truth feedback (Tools), no Observer LLM.
+# Public pass + deterministic risk/probe anomaly = low confidence -> Observer
+# chips in adversarially. Public pass + low risk = silence (zero arm tokens).
+_RISK_WORDS = ("empty", "boundary", "duplicate", "negative", "unicode",
+               "mutat", "alias", "raise", "exception", "overflow", "zero",
+               "none", "case", "whitespace", "sorted", "reverse", "inclusive")
+_CODE_SMELLS = (r"\.append\(", r"\.sort\(", r"\.pop\(", r"range\(len\([^)]*\)-1\)",
+                r"\[0\]", r"\[-1\]", r"\.lower\(\)", r"\.upper\(\)")
+
+def observer_v2_signals(task, code, pub):
+    prompt = task["prompt"].lower()
+    risk = [w for w in _RISK_WORDS if w in prompt]
+    smells = [pat for pat in _CODE_SMELLS if re.search(pat, code or "")]
+    # deterministic probes (zero tokens): mutation/aliasing on public inputs
+    probe_tests = [[list(a), e, {**o, "check_no_mutation": True,
+                                  "check_no_alias": True}]
+                   for a, e, o in task["public_tests"]]
+    probe = run_tests(code, task["func_name"], probe_tests) if probe_tests else None
+    probe_anomaly = bool(probe and pub["all_passed"] and not probe["all_passed"])
+    score = len(risk) + len(smells) + (3 if probe_anomaly else 0)
+    if not pub["all_passed"]:
+        route = "tools_prediction_error"
+    elif probe_anomaly or score >= 3:
+        route = "observer_adversarial"
+    else:
+        route = "silent_confident"
+    return {"route": route, "risk_words": risk, "code_smells": smells,
+            "probe_anomaly": probe_anomaly, "risk_score": score,
+            "public_passed": pub["passed"], "public_total": pub["total"]}
+
+def _arity(signature):
+    m = re.search(r"\(([^)]*)\)", signature or "")
+    if not m or not m.group(1).strip():
+        return 0
+    return len([a for a in m.group(1).split(",") if a.strip() and a.strip() not in ("/", "*")])
+
+def validate_observer_inputs(parsed, task):
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("inputs"), list):
+        return []
+    arity = _arity(task["signature"])
+    out = []
+    for inp in parsed["inputs"][:8]:
+        if isinstance(inp, list) and len(inp) == arity:
+            # reject stringified structures (v1 failure mode)
+            if any(isinstance(x, str) and x.strip()[:1] in "[{" for x in inp):
+                continue
+            out.append(inp)
+    return out
+
+def differential_disagreements(task, proposal_code, blind_code, inputs):
+    """Execute both on inputs; compare repr(got). Blind must pass public
+    tests to be a credible oracle (confidence gate)."""
+    blind_pub = run_tests(blind_code, task["func_name"], task["public_tests"])
+    if not blind_pub["all_passed"]:
+        return [], {"blind_public_passed": blind_pub["passed"],
+                    "blind_public_total": blind_pub["total"], "credible": False}
+    tests = [[list(i), None, {}] for i in inputs]
+    a = run_tests(proposal_code, task["func_name"], tests)
+    b = run_tests(blind_code, task["func_name"], tests)
+    dis = []
+    for inp, ra, rb in zip(inputs, a["results"], b["results"]):
+        if ra["got"] != rb["got"]:
+            dis.append({"input": inp, "proposal_got": ra["got"],
+                        "blind_got": rb["got"]})
+    return dis, {"blind_public_passed": blind_pub["passed"],
+                 "blind_public_total": blind_pub["total"], "credible": True}
+
 # ------------------------------------------------------------------- runner
 
 @dataclass
@@ -632,7 +720,7 @@ class CorrectnessRunner:
             if comp.completion_tokens > max_tokens or \
                     budget["spent"] > ARM_BUDGET_TOKENS:
                 budget["exceeded"] = True
-        if stage == "observer":
+        if stage in ("observer", "observer_v2"):
             parsed = parse_json_loose(comp.text)
         else:
             parsed = {"code": extract_code(comp.text)}
@@ -752,6 +840,73 @@ class CorrectnessRunner:
                 decision = "observer_ok_accept_proposal"
             else:
                 decision = "observer_unparseable_keep_proposal"
+
+        elif arm == "W+O2":
+            pub = self._public_run(task, arm, "public_tests_proposal", proposal.code)
+            signals = observer_v2_signals(task, proposal.code, pub)
+            decisions["observer_v2_signals"] = signals
+            if signals["route"] == "silent_confident":
+                decision = "observer_v2_silent_accept_proposal"
+            elif signals["route"] == "tools_prediction_error":
+                extra = ("Test results:\n" + format_test_feedback(task, pub) +
+                         "\nRevise the function so that all public tests pass.")
+                revised, did = self._revise(task, arm, proposal.code, extra, budget)
+                interventions += int(did)
+                if did:
+                    rev_pub = self._public_run(task, arm, "public_tests_revision", revised)
+                    if rev_pub["passed"] >= pub["passed"]:
+                        final_code, decision = revised, "observer_v2_tools_revision_bestof"
+                    else:
+                        decision = "observer_v2_tools_revision_rejected_bestof"
+                else:
+                    decision = "budget_exhausted_keep_proposal"
+            else:
+                user = (f"Task: {task['prompt']}\nSignature: {task['signature']}\n"
+                        f"Code:\n```python\n{proposal.code}\n```")
+                comp, obs = self._gen(task, arm, "observer_v2", OBSERVER_V2_SYSTEM,
+                                      user, OBSERVER_V2_MAX_TOKENS, budget)
+                inputs = validate_observer_inputs(obs, task)
+                if not inputs:  # one schema retry, counted in budget
+                    comp, obs = self._gen(task, arm, "observer_v2", OBSERVER_V2_SYSTEM,
+                                          user + "\nReply with valid JSON only.",
+                                          OBSERVER_V2_MAX_TOKENS, budget)
+                    inputs = validate_observer_inputs(obs, task)
+                decisions["observer_v2_inputs"] = inputs
+                if not inputs:
+                    decision = "observer_v2_invalid_inputs_keep_proposal"
+                else:
+                    blind_user = (f"{task['prompt']}\n\nSignature: {task['signature']}\n"
+                                  "Reply with one python code block only.")
+                    comp, parsed = self._gen(task, arm, "blind_impl", WORKER_SYSTEM,
+                                             blind_user, BLIND_MAX_TOKENS, budget)
+                    blind_code = parsed["code"]
+                    if not blind_code:
+                        decision = "observer_v2_no_blind_impl_keep_proposal"
+                    else:
+                        dis, gate = differential_disagreements(
+                            task, proposal.code, blind_code, inputs)
+                        decisions["observer_v2_disagreements"] = dis
+                        decisions["observer_v2_blind_gate"] = gate
+                        if not gate["credible"]:
+                            decision = "observer_v2_blind_not_credible_keep_proposal"
+                        elif not dis:
+                            decision = "observer_v2_no_disagreement_accept_proposal"
+                        else:
+                            observer_issues += 1
+                            extra = ("An independent implementation disagrees on:\n" +
+                                     json.dumps(dis[:3], indent=1) +
+                                     "\nRevise so the function matches the task spec "
+                                     "on these inputs and still passes public tests.")
+                            revised, did = self._revise(task, arm, proposal.code, extra, budget)
+                            interventions += int(did)
+                            if did:
+                                rev_pub = self._public_run(task, arm, "public_tests_revision", revised)
+                                if rev_pub["passed"] >= pub["passed"]:
+                                    final_code, decision = revised, "observer_v2_disagreement_revision_bestof"
+                                else:
+                                    decision = "observer_v2_revision_rejected_bestof"
+                            else:
+                                decision = "budget_exhausted_keep_proposal"
 
         # Final public outcome is evidence for the log only; the scorer
         # re-executes hidden tests and trusts none of this.
