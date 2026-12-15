@@ -96,7 +96,7 @@ ARMS = ["W", "W+Self", "W+Tools", "W+O", "W+O2"]
 PROPOSAL_MAX_TOKENS = 320
 ARM_BUDGET_TOKENS = 800
 OBSERVER_MAX_TOKENS = 384
-OBSERVER_V2_MAX_TOKENS = 128
+OBSERVER_V2_MAX_TOKENS = 192
 BLIND_MAX_TOKENS = 256
 REVISE_MAX_TOKENS = 320
 DEFAULT_SEED = 42
@@ -117,7 +117,7 @@ OBSERVER_V2_SYSTEM = (
     "public tests, invent inputs likely to expose hidden bugs: empty, "
     "boundary, duplicate, negative, unicode, mutation/aliasing cases as "
     "relevant. Reply with exactly one JSON object {\"inputs\": [[arg, ...], ...]} "
-    "with at most 8 inputs, each a list of arguments matching the signature. "
+    "with at most 4 inputs, each a list of arguments matching the signature, each string at most 20 characters. Keep the JSON short and complete. "
     "No expected values, no verdict, no patch, no other text.")
 OBSERVER_SYSTEM = (
     "You are a code reviewer. You are given a task, a proposed function, and "
@@ -644,7 +644,7 @@ def observer_v2_signals(task, code, pub):
     score = len(risk) + len(smells) + (3 if probe_anomaly else 0)
     if not pub["all_passed"]:
         route = "tools_prediction_error"
-    elif probe_anomaly or score >= 3:
+    elif probe_anomaly or score >= 5:
         route = "observer_adversarial"
     else:
         route = "silent_confident"

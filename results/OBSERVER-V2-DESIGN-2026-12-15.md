@@ -13,7 +13,7 @@ needed. V1 failed because it judged every task, echoed public tests
   when high. Here deterministic zero-token signals: risk words in spec
   (empty/boundary/duplicate/negative/unicode/mutation/alias/raise/…),
   code smells, mutation/aliasing probes on public inputs.
-  Public pass + risk score >=3 or probe anomaly → Observer chips in.
+  Public pass + risk score >=5 (v2.1; v2 used >=3) or probe anomaly → Observer chips in.
   Public pass + low risk → silence, zero arm tokens.
 - Curiosity/adversarial search, not verdict: Observer generates candidate
   inputs only (<=8, <=128 tok, schema-validated arity, stringified-structure
