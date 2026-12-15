@@ -53,7 +53,8 @@ import uuid
 _EMBEDDED_B64 = ""
 
 DEFAULT_MODEL = "ibm-granite/granite-4.0-micro"
-ARMS = ["W", "W+Tools", "W+O2"]
+ARMS = ["W", "W+Tools", "W+O2", "W+O2P"]
+BLIND_MODEL = "Qwen/Qwen2.5-Coder-3B-Instruct"
 
 
 # ---------------------------------------------------------------- payload
@@ -77,7 +78,7 @@ def load_harness_and_tasks():
     repo = os.path.dirname(here)
     sys.path.insert(0, os.path.join(repo, "harness"))
     import correctness as mod  # noqa: E402
-    tasks_path = os.path.join(repo, "tasks", "correctness-hard-v1.json")
+    tasks_path = os.environ.get("TRI_MIND_TASKS") or os.path.join(repo, "tasks", "correctness-hard-v1.json")
     tasks = mod.load_tasks(tasks_path)
     for t in tasks:  # same hygiene as the embedded payload
         for k in ("reference", "reference_solution", "spec"):
@@ -102,7 +103,7 @@ class TransformersBackend:
     """Harness backend interface over a local HF causal LM (greedy)."""
     is_mock = False
 
-    def __init__(self, model_id, mod):
+    def __init__(self, model_id, mod, device=None):
         self._mod = mod
         self.model = model_id
         self.name = f"transformers:{model_id}"
@@ -113,9 +114,10 @@ class TransformersBackend:
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+        dm = ({"": device} if device and torch.cuda.is_available()
+              else "auto" if torch.cuda.is_available() else None)
         self.lm = AutoModelForCausalLM.from_pretrained(
-            model_id, dtype=dtype,
-            device_map="auto" if torch.cuda.is_available() else None)
+            model_id, dtype=dtype, device_map=dm)
         self.lm.eval()
         self.dtype = str(dtype)
         self.device = str(next(self.lm.parameters()).device)
@@ -249,7 +251,7 @@ def ensure_deps(model_id=DEFAULT_MODEL):
 
 
 # ---------------------------------------------------------------- run
-def run_split(mod, backend, tasks, split, out_dir, limit=None):
+def run_split(mod, backend, tasks, split, out_dir, limit=None, blind_backend=None):
     sel = [t for t in tasks if t["split"] == split]
     if limit:
         sel = sel[:limit]
@@ -282,7 +284,7 @@ def run_split(mod, backend, tasks, split, out_dir, limit=None):
                 "decision": "mock_smoke" if backend.is_mock else "real_run",
                 "budgets": {"proposal_max_tokens": mod.PROPOSAL_MAX_TOKENS,
                             "arm_budget_tokens": mod.ARM_BUDGET_TOKENS}})
-    runner = mod.CorrectnessRunner(backend, logger, seed=mod.DEFAULT_SEED)
+    runner = mod.CorrectnessRunner(backend, logger, seed=mod.DEFAULT_SEED, blind_backend=blind_backend)
     t0 = time.time()
     try:
         results = runner.run_tasks(sel, ARMS)
@@ -329,6 +331,7 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     mod, tasks, prov = load_harness_and_tasks()
     splits = [s.strip() for s in args.splits.split(",") if s.strip()]
+    blind_backend = None
     limit = args.limit
     manifest = {"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                              time.gmtime()),
@@ -351,11 +354,16 @@ def main(argv=None):
             "devices": [torch.cuda.get_device_name(i)
                         for i in range(torch.cuda.device_count())]}
         print("cuda:", manifest["cuda"], flush=True)
-        backend = TransformersBackend(args.model, mod)
+        backend = TransformersBackend(args.model, mod, device="cuda:0")
         manifest["dtype"] = backend.dtype
         manifest["device"] = backend.device
+        blind_backend = TransformersBackend(
+            os.environ.get("BLIND_MODEL_ID", BLIND_MODEL), mod,
+            device="cuda:1" if manifest["cuda"]["devices"].__len__() > 1 else "cuda:0")
+        manifest["blind_model"] = blind_backend.model
+        manifest["blind_device"] = blind_backend.device
     for split in splits:
-        _, wall = run_split(mod, backend, tasks, split, args.out, limit)
+        _, wall = run_split(mod, backend, tasks, split, args.out, limit, blind_backend=blind_backend)
         manifest["per_split_wall_s"][split] = wall
     manifest["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                             time.gmtime())

@@ -91,8 +91,8 @@ import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-PROMPT_VERSION = "correctness-0.2-observer-v2"
-ARMS = ["W", "W+Self", "W+Tools", "W+O", "W+O2"]
+PROMPT_VERSION = "correctness-0.3-observer-v21-property"
+ARMS = ["W", "W+Self", "W+Tools", "W+O", "W+O2", "W+O2P"]
 PROPOSAL_MAX_TOKENS = 320
 ARM_BUDGET_TOKENS = 800
 OBSERVER_MAX_TOKENS = 384
@@ -691,6 +691,52 @@ def validate_observer_inputs(parsed, task):
             out.append(inp)
     return out
 
+def _mutate_value(v):
+    """Deterministic property-probe mutations of one public-test value."""
+    import copy as _copy
+    out=[]
+    if isinstance(v,bool):
+        out=[not v]
+    elif isinstance(v,int):
+        out=[0,1,-1,v+1,v-1,-v]
+    elif isinstance(v,float):
+        out=[0.0,-v,v+0.5]
+    elif isinstance(v,str):
+        out=["",v.upper(),v.lower()," "+v+" ",v[::-1],v+v,"é"+v]
+    elif isinstance(v,list):
+        out=[[],list(reversed(v)),v+v,sorted(v,key=lambda x:str(x))]
+        if v: out += [[v[0]],v[1:]]
+    elif isinstance(v,dict):
+        out=[{},dict(reversed(list(v.items())))]
+    elif v is None:
+        out=[0,"",[]]
+    # dedupe, keep JSON-able, cap size
+    seen=set(); res=[]
+    for x in out:
+        k=json.dumps(x,sort_keys=True,default=str)
+        if k not in seen and len(k)<=120:
+            seen.add(k); res.append(_copy.deepcopy(x))
+    return res
+
+def property_probe_inputs(task, limit=6):
+    """Deterministic probes: mutate one arg at a time from public inputs.
+    Zero LLM tokens. Inputs are schema-valid by construction (same arity,
+    same-ish types); validity of spec domain is judged by differential
+    disagreement + blind public-pass gate, exactly as LLM inputs were."""
+    import copy as _copy
+    public=[list(a) for a,_e,_o in task["public_tests"]]
+    seen={json.dumps(a,sort_keys=True,default=str) for a in public}
+    out=[]
+    for args in public:
+        for i,val in enumerate(args):
+            for mut in _mutate_value(val):
+                cand=_copy.deepcopy(args); cand[i]=mut
+                k=json.dumps(cand,sort_keys=True,default=str)
+                if k not in seen:
+                    seen.add(k); out.append(cand)
+                    if len(out)>=limit: return out
+    return out
+
 def differential_disagreements(task, proposal_code, blind_code, inputs):
     """Execute both on inputs; compare repr(got). Blind must pass public
     tests to be a credible oracle (confidence gate)."""
@@ -720,18 +766,19 @@ class Proposal:
 
 
 class CorrectnessRunner:
-    def __init__(self, backend, logger, seed=DEFAULT_SEED, test_timeout=10):
+    def __init__(self, backend, logger, seed=DEFAULT_SEED, test_timeout=10, blind_backend=None):
         self.backend = backend
+        self.blind_backend = blind_backend
         self.logger = logger
         self.seed = seed
         self.test_timeout = test_timeout
 
     # -- one generation, logged, budget-accounted -------------------------
     def _gen(self, task, arm, stage, system, user, max_tokens, budget=None,
-             extra_context=None):
+             extra_context=None, backend_override=None):
         context = {"task": task, "task_id": task["id"], "arm": arm,
                    "stage": stage, **(extra_context or {})}
-        comp = self.backend.complete(
+        comp = (backend_override or self.backend).complete(
             system, user, max_tokens=max_tokens, seed=self.seed,
             temperature=TEMPERATURE, context=context)
         if budget is not None:
@@ -861,7 +908,7 @@ class CorrectnessRunner:
             else:
                 decision = "observer_unparseable_keep_proposal"
 
-        elif arm == "W+O2":
+        elif arm in ("W+O2", "W+O2P"):
             pub = self._public_run(task, arm, "public_tests_proposal", proposal.code)
             signals = observer_v2_signals(task, proposal.code, pub)
             signals["emotion"] = emotion_signal(signals)
@@ -882,24 +929,34 @@ class CorrectnessRunner:
                 else:
                     decision = "budget_exhausted_keep_proposal"
             else:
-                user = (f"Task: {task['prompt']}\nSignature: {task['signature']}\n"
-                        f"Code:\n```python\n{proposal.code}\n```")
-                comp, obs = self._gen(task, arm, "observer_v2", OBSERVER_V2_SYSTEM,
-                                      user, OBSERVER_V2_MAX_TOKENS, budget)
-                inputs = validate_observer_inputs(obs, task)
-                if not inputs:  # one schema retry, counted in budget
+                if arm == "W+O2P":
+                    # deterministic property probes (0 tokens) + different
+                    # blind model when supplied; Observer still only chips
+                    # in on surprise/unease route, Morality flag in signals
+                    inputs = property_probe_inputs(task)
+                    decisions["observer_v2_probe_source"] = "deterministic_property"
+                else:
+                    user = (f"Task: {task['prompt']}\nSignature: {task['signature']}\n"
+                            f"Code:\n```python\n{proposal.code}\n```")
                     comp, obs = self._gen(task, arm, "observer_v2", OBSERVER_V2_SYSTEM,
-                                          user + "\nReply with valid JSON only.",
-                                          OBSERVER_V2_MAX_TOKENS, budget)
+                                          user, OBSERVER_V2_MAX_TOKENS, budget)
                     inputs = validate_observer_inputs(obs, task)
+                    if not inputs:  # one schema retry, counted in budget
+                        comp, obs = self._gen(task, arm, "observer_v2", OBSERVER_V2_SYSTEM,
+                                              user + "\nReply with valid JSON only.",
+                                              OBSERVER_V2_MAX_TOKENS, budget)
+                        inputs = validate_observer_inputs(obs, task)
                 decisions["observer_v2_inputs"] = inputs
                 if not inputs:
                     decision = "observer_v2_invalid_inputs_keep_proposal"
                 else:
                     blind_user = (f"{task['prompt']}\n\nSignature: {task['signature']}\n"
                                   "Reply with one python code block only.")
-                    comp, parsed = self._gen(task, arm, "blind_impl", WORKER_SYSTEM,
-                                             blind_user, BLIND_MAX_TOKENS, budget)
+                    comp, parsed = self._gen(
+                        task, arm, "blind_impl", WORKER_SYSTEM,
+                        blind_user, BLIND_MAX_TOKENS, budget,
+                        backend_override=(self.blind_backend
+                                          if arm == "W+O2P" else None))
                     blind_code = parsed["code"]
                     if not blind_code:
                         decision = "observer_v2_no_blind_impl_keep_proposal"

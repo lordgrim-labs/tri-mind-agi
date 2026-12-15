@@ -64,7 +64,7 @@ def test_shared_proposal_generated_once_for_all_arms():
     results = runner.run_tasks(tasks, C.ARMS)
     proposals = [c for c in backend.calls if c["context"]["stage"] == "proposal"]
     assert len(proposals) == 2, "one cached proposal per task, not per arm"
-    assert len(results) == 8
+    assert len(results) == 2 * len(C.ARMS)
     for task in tasks:
         codes = {r["proposal_code"] for r in results
                  if r["task_id"] == task["id"]}

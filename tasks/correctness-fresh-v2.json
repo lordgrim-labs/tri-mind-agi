@@ -1,0 +1,3892 @@
+{
+ "name": "correctness-fresh-v2",
+ "version": 2,
+ "frozen": true,
+ "description": "Fresh 50-task set authored 15 Dec 2026 for Observer v2.1 + property-probes/different-blind experiment. No model has been run on this set before freezing. Expected values computed by reference solutions and re-verified before freeze.",
+ "splits": {
+  "dev": 17,
+  "A": 17,
+  "B": 16
+ },
+ "tasks": [
+  {
+   "id": "F-001",
+   "split": "dev",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "caesar_shift",
+   "func_name": "caesar_shift",
+   "signature": "def caesar_shift(text, shift):",
+   "prompt": "Write caesar_shift(text, shift). Shift ASCII letters by shift positions (shift may be negative or larger than 26, wrap around), preserving case; leave digits, whitespace and punctuation unchanged. Empty text returns empty string. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "Hello, World!",
+      3
+     ],
+     "expected": "Khoor, Zruog!"
+    },
+    {
+     "args": [
+      "abc XYZ",
+      -1
+     ],
+     "expected": "zab WXY"
+    },
+    {
+     "args": [
+      "",
+      5
+     ],
+     "expected": ""
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "Zebra",
+      1
+     ],
+     "expected": "Afcsb"
+    },
+    {
+     "args": [
+      "aBc",
+      26
+     ],
+     "expected": "aBc"
+    },
+    {
+     "args": [
+      "Test123",
+      -27
+     ],
+     "expected": "Sdrs123"
+    },
+    {
+     "args": [
+      "na\u00efve",
+      2
+     ],
+     "expected": "pc\u00efxg"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef caesar_shift(text, shift):\n    out=[]\n    for c in text:\n        if 'a'<=c<='z': out.append(chr((ord(c)-97+shift)%26+97))\n        elif 'A'<=c<='Z': out.append(chr((ord(c)-65+shift)%26+65))\n        else: out.append(c)\n    return ''.join(out)\n"
+  },
+  {
+   "id": "F-002",
+   "split": "A",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "word_top",
+   "func_name": "word_top",
+   "signature": "def word_top(text, k):",
+   "prompt": "Write word_top(text, k). Words are maximal runs of ASCII letters/digits, case-insensitive (lowercase them). Return list of [word, count] for top k by count descending, ties alphabetical ascending. k<=0 or empty text returns []. Duplicate words count each time. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "the cat the dog cat",
+      2
+     ],
+     "expected": [
+      [
+       "cat",
+       2
+      ],
+      [
+       "the",
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      "Hello hello HELLO world",
+      1
+     ],
+     "expected": [
+      [
+       "hello",
+       3
+      ]
+     ]
+    },
+    {
+     "args": [
+      "",
+      3
+     ],
+     "expected": []
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "a1 a1 b2 a1 b2",
+      2
+     ],
+     "expected": [
+      [
+       "a1",
+       3
+      ],
+      [
+       "b2",
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      "x y x y z",
+      3
+     ],
+     "expected": [
+      [
+       "x",
+       2
+      ],
+      [
+       "y",
+       2
+      ],
+      [
+       "z",
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      "one",
+      5
+     ],
+     "expected": [
+      [
+       "one",
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      "a a a",
+      0
+     ],
+     "expected": []
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef word_top(text,k):\n    if k<=0: return []\n    words=re.findall(r\"[a-z0-9]+\",text.lower()); c=Counter(words)\n    return [[w,n] for w,n in sorted(c.items(),key=lambda kv:(-kv[1],kv[0]))[:k]]\n"
+  },
+  {
+   "id": "F-003",
+   "split": "B",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "one_removal_palindrome",
+   "func_name": "one_removal_palindrome",
+   "signature": "def one_removal_palindrome(s):",
+   "prompt": "Write one_removal_palindrome(s). Ignore non-alphanumeric characters and case. Return True if the remaining string is a palindrome or becomes one after deleting at most one character. Empty remaining string is True. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "racecar"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "abca"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "abc"
+     ],
+     "expected": false
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "A man, a plan, a canal: Panama"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "ab"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "aaab"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "xyzx"
+     ],
+     "expected": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef one_removal_palindrome(s):\n    t=''.join(c.lower() for c in s if c.isalnum())\n    if t==t[::-1]: return True\n    return any((t[:i]+t[i+1:])==(t[:i]+t[i+1:])[::-1] for i in range(len(t)))\n"
+  },
+  {
+   "id": "F-004",
+   "split": "dev",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "longest_unique_len",
+   "func_name": "longest_unique_len",
+   "signature": "def longest_unique_len(s):",
+   "prompt": "Write longest_unique_len(s). Return length of longest substring with all distinct characters (case-sensitive). Empty string returns 0. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "abcabcbb"
+     ],
+     "expected": 3
+    },
+    {
+     "args": [
+      "bbbbb"
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": 0
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "pwwkew"
+     ],
+     "expected": 3
+    },
+    {
+     "args": [
+      "abcdef"
+     ],
+     "expected": 6
+    },
+    {
+     "args": [
+      "aab"
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      "dvdf"
+     ],
+     "expected": 3
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef longest_unique_len(s):\n    seen={}; start=0; best=0\n    for i,c in enumerate(s):\n        if c in seen and seen[c]>=start: start=seen[c]+1\n        seen[c]=i; best=max(best,i-start+1)\n    return best\n"
+  },
+  {
+   "id": "F-005",
+   "split": "A",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "compress_ranges",
+   "func_name": "compress_ranges",
+   "signature": "def compress_ranges(nums):",
+   "prompt": "Write compress_ranges(nums). Sort unique integers; compress consecutive runs as 'a-b', singletons as 'a', join with ','. Negative numbers allowed. Empty list returns empty string. Do not mutate input. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       5,
+       7,
+       8
+      ]
+     ],
+     "expected": "1-3,5,7-8",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       4
+      ]
+     ],
+     "expected": "4-5",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": "",
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       -3,
+       -2,
+       0,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": "-3--2,0,2-4",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       10
+      ]
+     ],
+     "expected": "10",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": "1-3",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       5
+      ]
+     ],
+     "expected": "1,3,5",
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef compress_ranges(nums):\n    xs=sorted(set(nums))\n    if not xs: return \"\"\n    parts=[]; a=b=xs[0]\n    for x in xs[1:]:\n        if x==b+1: b=x\n        else: parts.append(str(a) if a==b else f\"{a}-{b}\"); a=b=x\n    parts.append(str(a) if a==b else f\"{a}-{b}\")\n    return \",\".join(parts)\n"
+  },
+  {
+   "id": "F-006",
+   "split": "B",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "interleave",
+   "func_name": "interleave",
+   "signature": "def interleave(a, b):",
+   "prompt": "Write interleave(a, b). Return new list alternating items from a then b; when one is exhausted append the rest of the other in order. Empty lists allowed. Do not mutate inputs. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expected": [
+      1,
+      "a",
+      2,
+      "b",
+      3
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      2
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      []
+     ],
+     "expected": [
+      1
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4,
+       5,
+       6
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      6
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       null,
+       null
+      ],
+      [
+       true
+      ]
+     ],
+     "expected": [
+      null,
+      true,
+      null
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expected": [],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef interleave(a,b):\n    out=[]\n    for i in range(max(len(a),len(b))):\n        if i<len(a): out.append(a[i])\n        if i<len(b): out.append(b[i])\n    return out\n"
+  },
+  {
+   "id": "F-007",
+   "split": "dev",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "chunk_list",
+   "func_name": "chunk_list",
+   "signature": "def chunk_list(xs, n):",
+   "prompt": "Write chunk_list(xs, n). Split xs into consecutive chunks of size n (last may be shorter), return list of lists. Raise ValueError if n<=0. Empty xs returns []. Do not mutate input. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       5
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      3
+     ],
+     "expected": [],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      5
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ]
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1
+      ],
+      0
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef chunk_list(xs,n):\n    if n<=0: raise ValueError(\"n\")\n    return [list(xs[i:i+n]) for i in range(0,len(xs),n)]\n"
+  },
+  {
+   "id": "F-008",
+   "split": "A",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "rotate_list",
+   "func_name": "rotate_list",
+   "signature": "def rotate_list(xs, k):",
+   "prompt": "Write rotate_list(xs, k). Rotate right by k positions; k may be negative (rotate left) or larger than length. Empty list returns []. Return new list, do not mutate input. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     "expected": [
+      4,
+      1,
+      2,
+      3
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      -1
+     ],
+     "expected": [
+      2,
+      3,
+      1
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      5
+     ],
+     "expected": [],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      3
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      7
+     ],
+     "expected": [
+      3,
+      1,
+      2
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      -9
+     ],
+     "expected": [
+      1
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef rotate_list(xs,k):\n    if not xs: return []\n    k%=len(xs)\n    return list(xs[-k:])+list(xs[:-k]) if k else list(xs)\n"
+  },
+  {
+   "id": "F-009",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "median_two",
+   "func_name": "median_two",
+   "signature": "def median_two(a, b):",
+   "prompt": "Write median_two(a, b). Return median of combined values as float; even count averages two middle values. Inputs may be unsorted, may contain duplicates and negatives; one may be empty. Raise ValueError if both empty. Do not mutate inputs. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       3
+      ],
+      [
+       2
+      ]
+     ],
+     "expected": 2.0,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     "expected": 2.5,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      [
+       5
+      ]
+     ],
+     "expected": 5.0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [],
+      []
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       5,
+       1
+      ],
+      [
+       9,
+       3
+      ]
+     ],
+     "expected": 4.0,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       -10
+      ],
+      [
+       10
+      ]
+     ],
+     "expected": 0.0,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef median_two(a,b):\n    xs=sorted(list(a)+list(b))\n    if not xs: raise ValueError(\"empty\")\n    m=len(xs)//2\n    return float(xs[m]) if len(xs)%2 else (xs[m-1]+xs[m])/2\n"
+  },
+  {
+   "id": "F-010",
+   "split": "dev",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "kth_largest_unique",
+   "func_name": "kth_largest_unique",
+   "signature": "def kth_largest_unique(xs, k):",
+   "prompt": "Write kth_largest_unique(xs, k). Return k-th largest distinct value (k=1 is maximum). Duplicates count once. Raise ValueError if k<1 or k exceeds number of distinct values. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       3,
+       2,
+       3,
+       1
+      ],
+      2
+     ],
+     "expected": 2,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      1
+     ],
+     "expected": 5,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      3
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1,
+       1
+      ],
+      2
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       0,
+       -1,
+       -2
+      ],
+      2
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      0
+     ],
+     "raises": "ValueError"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef kth_largest_unique(xs,k):\n    u=sorted(set(xs),reverse=True)\n    if k<1 or k>len(u): raise ValueError(\"k\")\n    return u[k-1]\n"
+  },
+  {
+   "id": "F-011",
+   "split": "A",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "longest_increasing_run",
+   "func_name": "longest_increasing_run",
+   "signature": "def longest_increasing_run(xs):",
+   "prompt": "Write longest_increasing_run(xs). Return length of longest contiguous strictly increasing run. Empty returns 0; equal neighbours break a run. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       2,
+       3,
+       4,
+       1
+      ]
+     ],
+     "expected": 3,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5,
+       4,
+       3
+      ]
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1
+      ]
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     ],
+     "expected": 4,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef longest_increasing_run(xs):\n    if not xs: return 0\n    best=cur=1\n    for i in range(1,len(xs)):\n        cur=cur+1 if xs[i]>xs[i-1] else 1; best=max(best,cur)\n    return best\n"
+  },
+  {
+   "id": "F-012",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "pair_sum_count",
+   "func_name": "pair_sum_count",
+   "signature": "def pair_sum_count(xs, target):",
+   "prompt": "Write pair_sum_count(xs, target). Count pairs of indices i<j with xs[i]+xs[j]==target. Duplicates and negatives allowed; empty returns 0. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      5
+     ],
+     "expected": 2,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": 3,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       -1,
+       1,
+       0,
+       2
+      ],
+      1
+     ],
+     "expected": 2,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       3,
+       3
+      ],
+      6
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      10
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef pair_sum_count(xs,target):\n    seen=Counter(); total=0\n    for x in xs: total+=seen[target-x]; seen[x]+=1\n    return total\n"
+  },
+  {
+   "id": "F-013",
+   "split": "dev",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "rotate_matrix",
+   "func_name": "rotate_matrix",
+   "signature": "def rotate_matrix(m):",
+   "prompt": "Write rotate_matrix(m). Rotate rectangular matrix 90 degrees clockwise, return new list of lists. Empty matrix returns []. Do not mutate input. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       2
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       3
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": [],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef rotate_matrix(m):\n    if not m: return []\n    return [list(row) for row in zip(*m[::-1])]\n"
+  },
+  {
+   "id": "F-014",
+   "split": "A",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "diagonal_sums",
+   "func_name": "diagonal_sums",
+   "signature": "def diagonal_sums(m):",
+   "prompt": "Write diagonal_sums(m). For square matrix return [main diagonal sum, anti-diagonal sum]. Empty matrix returns [0,0]. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      5
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      5,
+      5
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": [
+      0,
+      0
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      15,
+      15
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        -1,
+        2
+       ],
+       [
+        3,
+        -4
+       ]
+      ]
+     ],
+     "expected": [
+      -5,
+      5
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef diagonal_sums(m):\n    n=len(m); return [sum(m[i][i] for i in range(n)),sum(m[i][n-1-i] for i in range(n))]\n"
+  },
+  {
+   "id": "F-015",
+   "split": "B",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "sparse_add",
+   "func_name": "sparse_add",
+   "signature": "def sparse_add(a, b):",
+   "prompt": "Write sparse_add(a, b). Add two dicts of numeric values key-wise; omit keys whose total is zero. Missing keys count as zero. Do not mutate inputs. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      {
+       "a": 1,
+       "b": 2
+      },
+      {
+       "b": 3,
+       "c": 4
+      }
+     ],
+     "expected": {
+      "a": 1,
+      "b": 5,
+      "c": 4
+     },
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "a": 1
+      },
+      {
+       "a": -1
+      }
+     ],
+     "expected": {},
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {},
+      {}
+     ],
+     "expected": {},
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      {
+       "x": 0
+      },
+      {}
+     ],
+     "expected": {},
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "a": 5
+      },
+      {
+       "b": -5
+      }
+     ],
+     "expected": {
+      "a": 5,
+      "b": -5
+     },
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef sparse_add(a,b):\n    out=dict(a)\n    for k,v in b.items(): out[k]=out.get(k,0)+v\n    return {k:v for k,v in out.items() if v!=0}\n"
+  },
+  {
+   "id": "F-016",
+   "split": "dev",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "invert_unique",
+   "func_name": "invert_unique",
+   "signature": "def invert_unique(d):",
+   "prompt": "Write invert_unique(d). Return dict mapping each value to its key. Raise ValueError if any value is duplicate. Empty dict returns {}. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      {
+       "a": "x",
+       "b": "y"
+      }
+     ],
+     "expected": {
+      "x": "a",
+      "y": "b"
+     },
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {}
+     ],
+     "expected": {},
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "x": "y"
+      }
+     ],
+     "expected": {
+      "y": "x"
+     },
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      {
+       "a": "x",
+       "b": "x"
+      }
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      {
+       "a": ""
+      }
+     ],
+     "expected": {
+      "": "a"
+     },
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef invert_unique(d):\n    out={}\n    for k,v in d.items():\n        if v in out: raise ValueError(\"dup\")\n        out[v]=k\n    return out\n"
+  },
+  {
+   "id": "F-017",
+   "split": "A",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "freq_sort_string",
+   "func_name": "freq_sort_string",
+   "signature": "def freq_sort_string(s):",
+   "prompt": "Write freq_sort_string(s). Reorder characters by frequency descending, ties by character ascending (code point), each character repeated its count times. Case-sensitive; empty returns empty. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "tree"
+     ],
+     "expected": "eert"
+    },
+    {
+     "args": [
+      "aabbbcc"
+     ],
+     "expected": "bbbaacc"
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": ""
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "banana"
+     ],
+     "expected": "aaannb"
+    },
+    {
+     "args": [
+      "zyx"
+     ],
+     "expected": "xyz"
+    },
+    {
+     "args": [
+      "AaAa"
+     ],
+     "expected": "AAaa"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef freq_sort_string(s):\n    c=Counter(s); return ''.join(ch*n for ch,n in sorted(c.items(),key=lambda kv:(-kv[1],kv[0])))\n"
+  },
+  {
+   "id": "F-018",
+   "split": "B",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "is_isomorphic",
+   "func_name": "is_isomorphic",
+   "signature": "def is_isomorphic(s, t):",
+   "prompt": "Write is_isomorphic(s, t). True iff characters of s can be mapped one-to-one (bijection, case-sensitive) to characters of t preserving order; different lengths False. Empty strings True. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "egg",
+      "add"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "foo",
+      "bar"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "ab",
+      "aa"
+     ],
+     "expected": false
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "paper",
+      "title"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "",
+      "a"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "aa",
+      "ab"
+     ],
+     "expected": false
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef is_isomorphic(s,t):\n    if len(s)!=len(t): return False\n    a={};b={}\n    for x,y in zip(s,t):\n        if a.setdefault(x,y)!=y or b.setdefault(y,x)!=x: return False\n    return True\n"
+  },
+  {
+   "id": "F-019",
+   "split": "dev",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "common_prefix",
+   "func_name": "common_prefix",
+   "signature": "def common_prefix(words):",
+   "prompt": "Write common_prefix(words). Return longest common prefix of all strings (case-sensitive). Empty list returns empty string; any empty string makes result empty. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       "flower",
+       "flow",
+       "flight"
+      ]
+     ],
+     "expected": "fl",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "dog",
+       "racecar"
+      ]
+     ],
+     "expected": "",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": "",
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       "abc"
+      ]
+     ],
+     "expected": "abc",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "",
+       "abc"
+      ]
+     ],
+     "expected": "",
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "ab",
+       "a"
+      ]
+     ],
+     "expected": "a",
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef common_prefix(words):\n    if not words: return \"\"\n    p=words[0]\n    for w in words[1:]:\n        while not w.startswith(p): p=p[:-1]\n    return p\n"
+  },
+  {
+   "id": "F-020",
+   "split": "A",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "at_most_one_edit",
+   "func_name": "at_most_one_edit",
+   "signature": "def at_most_one_edit(a, b):",
+   "prompt": "Write at_most_one_edit(a, b). True iff a can become b with at most one insertion, deletion or substitution (case-sensitive). Empty strings allowed. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "cat",
+      "cats"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "cat",
+      "cut"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "cat",
+      "dog"
+     ],
+     "expected": false
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "",
+      "a"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "",
+      "ab"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "abc",
+      "acb"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "abc",
+      "abc"
+     ],
+     "expected": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef at_most_one_edit(a,b):\n    if abs(len(a)-len(b))>1: return False\n    if len(a)>len(b): a,b=b,a\n    i=j=edits=0\n    while i<len(a) and j<len(b):\n        if a[i]==b[j]: i+=1;j+=1\n        else:\n            edits+=1\n            if edits>1: return False\n            if len(a)==len(b): i+=1\n            j+=1\n    return edits+(len(b)-j)<=1\n"
+  },
+  {
+   "id": "F-021",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "base36_encode",
+   "func_name": "base36_encode",
+   "signature": "def base36_encode(n):",
+   "prompt": "Write base36_encode(n). Encode integer in base 36 using digits 0-9 then lowercase a-z. Zero is '0'; negative numbers get leading '-'. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      0
+     ],
+     "expected": "0"
+    },
+    {
+     "args": [
+      35
+     ],
+     "expected": "z"
+    },
+    {
+     "args": [
+      36
+     ],
+     "expected": "10"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -1
+     ],
+     "expected": "-1"
+    },
+    {
+     "args": [
+      1295
+     ],
+     "expected": "zz"
+    },
+    {
+     "args": [
+      123456
+     ],
+     "expected": "2n9c"
+    },
+    {
+     "args": [
+      -36
+     ],
+     "expected": "-10"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef base36_encode(n):\n    if n==0: return \"0\"\n    neg=n<0; n=abs(n); digs=\"0123456789abcdefghijklmnopqrstuvwxyz\"; out=\"\"\n    while n: out=digs[n%36]+out; n//=36\n    return (\"-\" if neg else \"\")+out\n"
+  },
+  {
+   "id": "F-022",
+   "split": "dev",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "gcd_list",
+   "func_name": "gcd_list",
+   "signature": "def gcd_list(xs):",
+   "prompt": "Write gcd_list(xs). Return greatest common divisor of all integers (sign ignored); gcd with zero is the other number's absolute value. Raise ValueError on empty list. All zeros returns 0. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       12,
+       18,
+       30
+      ]
+     ],
+     "expected": 6,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": 7,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       0,
+       5
+      ]
+     ],
+     "expected": 5,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      []
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       -12,
+       18
+      ]
+     ],
+     "expected": 6,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef gcd_list(xs):\n    if not xs: raise ValueError(\"empty\")\n    g=0\n    for x in xs: g=math.gcd(g,x)\n    return g\n"
+  },
+  {
+   "id": "F-023",
+   "split": "A",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "digital_root_steps",
+   "func_name": "digital_root_steps",
+   "signature": "def digital_root_steps(n):",
+   "prompt": "Write digital_root_steps(n). For non-negative n repeatedly replace by sum of decimal digits until one digit; return [final_digit, number_of_steps]. Single digit needs 0 steps; zero returns [0,0]. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      9875
+     ],
+     "expected": [
+      2,
+      3
+     ]
+    },
+    {
+     "args": [
+      9
+     ],
+     "expected": [
+      9,
+      0
+     ]
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": [
+      0,
+      0
+     ]
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      10
+     ],
+     "expected": [
+      1,
+      1
+     ]
+    },
+    {
+     "args": [
+      999999
+     ],
+     "expected": [
+      9,
+      2
+     ]
+    },
+    {
+     "args": [
+      12345
+     ],
+     "expected": [
+      6,
+      2
+     ]
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef digital_root_steps(n):\n    steps=0\n    while n>=10: n=sum(int(c) for c in str(n)); steps+=1\n    return [n,steps]\n"
+  },
+  {
+   "id": "F-024",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "next_prime_gap",
+   "func_name": "next_prime_gap",
+   "signature": "def next_prime_gap(n):",
+   "prompt": "Write next_prime_gap(n). Return (smallest prime strictly greater than n) minus n. Works for n below 2 as well (next prime is 2). Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      10
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      2
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": 2
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -5
+     ],
+     "expected": 7
+    },
+    {
+     "args": [
+      14
+     ],
+     "expected": 3
+    },
+    {
+     "args": [
+      100
+     ],
+     "expected": 1
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef next_prime_gap(n):\n    def is_p(x):\n        if x<2: return False\n        i=2\n        while i*i<=x:\n            if x%i==0: return False\n            i+=1 if i==2 else 2\n        return True\n    x=n+1\n    while not is_p(x): x+=1\n    return x-n\n"
+  },
+  {
+   "id": "F-025",
+   "split": "dev",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "trailing_zeros_factorial",
+   "func_name": "trailing_zeros_factorial",
+   "signature": "def trailing_zeros_factorial(n):",
+   "prompt": "Write trailing_zeros_factorial(n). Return number of trailing zeros in n! without computing factorial. Raise ValueError if n negative. 0! and 1! have 0. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      5
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      25
+     ],
+     "expected": 6
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": 0
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -1
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      100
+     ],
+     "expected": 24
+    },
+    {
+     "args": [
+      4
+     ],
+     "expected": 0
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef trailing_zeros_factorial(n):\n    if n<0: raise ValueError(\"neg\")\n    c=0\n    while n>=5: n//=5; c+=n\n    return c\n"
+  },
+  {
+   "id": "F-026",
+   "split": "A",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "binomial_exact",
+   "func_name": "binomial_exact",
+   "signature": "def binomial_exact(n, k):",
+   "prompt": "Write binomial_exact(n, k). Return exact binomial coefficient n choose k. Raise ValueError if n<0, k<0 or k>n. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      5,
+      2
+     ],
+     "expected": 10
+    },
+    {
+     "args": [
+      5,
+      0
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      10,
+      3
+     ],
+     "expected": 120
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      3,
+      5
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      0,
+      0
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      20,
+      10
+     ],
+     "expected": 184756
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef binomial_exact(n,k):\n    if n<0 or k<0 or k>n: raise ValueError(\"range\")\n    return math.comb(n,k)\n"
+  },
+  {
+   "id": "F-027",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "fraction_decimal",
+   "func_name": "fraction_decimal",
+   "signature": "def fraction_decimal(num, den):",
+   "prompt": "Write fraction_decimal(num, den). Return exact decimal expansion as string: integer if divisible, terminating decimal if it ends, repeating part in parentheses e.g. 1/3 -> '0.(3)', 1/6 -> '0.1(6)'. Zero numerator is '0'. Negative sign leading. Raise ValueError if den is zero. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      1,
+      3
+     ],
+     "expected": "0.(3)"
+    },
+    {
+     "args": [
+      1,
+      6
+     ],
+     "expected": "0.1(6)"
+    },
+    {
+     "args": [
+      3,
+      2
+     ],
+     "expected": "1.5"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      1,
+      0
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      -1,
+      3
+     ],
+     "expected": "-0.(3)"
+    },
+    {
+     "args": [
+      22,
+      7
+     ],
+     "expected": "3.(142857)"
+    },
+    {
+     "args": [
+      0,
+      5
+     ],
+     "expected": "0"
+    },
+    {
+     "args": [
+      1,
+      8
+     ],
+     "expected": "0.125"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef fraction_decimal(num,den):\n    if den==0: raise ValueError(\"zero\")\n    if num==0: return \"0\"\n    sign=\"-\" if (num<0)!=(den<0) else \"\"; num,den=abs(num),abs(den)\n    whole,rem=divmod(num,den)\n    if rem==0: return sign+str(whole)\n    digits=[]; seen={}\n    while rem and rem not in seen:\n        seen[rem]=len(digits); rem*=10; d,rem=divmod(rem,den); digits.append(str(d))\n    if rem==0: return f\"{sign}{whole}.\"+''.join(digits)\n    i=seen[rem]; return f\"{sign}{whole}.\"+''.join(digits[:i])+\"(\"+''.join(digits[i:])+\")\"\n"
+  },
+  {
+   "id": "F-028",
+   "split": "dev",
+   "family": "data",
+   "edge_tags": [],
+   "name": "parse_hms",
+   "func_name": "parse_hms",
+   "signature": "def parse_hms(s):",
+   "prompt": "Write parse_hms(s). Parse 'H:MM:SS' where hours is one or more digits (may exceed 23), minutes/seconds exactly two digits 00-59; return total seconds. Raise ValueError on any other format, whitespace, sign or out-of-range field. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "1:02:03"
+     ],
+     "expected": 3723
+    },
+    {
+     "args": [
+      "0:00:00"
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      "25:00:00"
+     ],
+     "expected": 90000
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "1:60:00"
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      "1:2:03"
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      "100:59:59"
+     ],
+     "expected": 363599
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef parse_hms(s):\n    m=re.fullmatch(r\"(\\d+):([0-5]\\d):([0-5]\\d)\",s)\n    if not m: raise ValueError(\"format\")\n    return int(m.group(1))*3600+int(m.group(2))*60+int(m.group(3))\n"
+  },
+  {
+   "id": "F-029",
+   "split": "A",
+   "family": "data",
+   "edge_tags": [],
+   "name": "seconds_to_hms",
+   "func_name": "seconds_to_hms",
+   "signature": "def seconds_to_hms(n):",
+   "prompt": "Write seconds_to_hms(n). Format non-negative seconds as 'HH:MM:SS' with minutes/seconds two digits and hours at least two digits, growing beyond 99 if needed. Raise ValueError if negative. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      3661
+     ],
+     "expected": "01:01:01"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "00:00:00"
+    },
+    {
+     "args": [
+      86399
+     ],
+     "expected": "23:59:59"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -1
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      360000
+     ],
+     "expected": "100:00:00"
+    },
+    {
+     "args": [
+      59
+     ],
+     "expected": "00:00:59"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef seconds_to_hms(n):\n    if n<0: raise ValueError(\"neg\")\n    h,rem=divmod(n,3600); m,s=divmod(rem,60)\n    return f\"{h:02d}:{m:02d}:{s:02d}\"\n"
+  },
+  {
+   "id": "F-030",
+   "split": "B",
+   "family": "data",
+   "edge_tags": [],
+   "name": "add_months_clamp",
+   "func_name": "add_months_clamp",
+   "signature": "def add_months_clamp(year, month, day, months):",
+   "prompt": "Write add_months_clamp(year, month, day, months). Add months (may be negative) to a valid date; clamp day to last day of resulting month (leap years: divisible by 4, except centuries not divisible by 400). Return [year, month, day]. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      2024,
+      1,
+      31,
+      1
+     ],
+     "expected": [
+      2024,
+      2,
+      29
+     ]
+    },
+    {
+     "args": [
+      2023,
+      1,
+      31,
+      1
+     ],
+     "expected": [
+      2023,
+      2,
+      28
+     ]
+    },
+    {
+     "args": [
+      2024,
+      3,
+      31,
+      -1
+     ],
+     "expected": [
+      2024,
+      2,
+      29
+     ]
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      2024,
+      12,
+      15,
+      2
+     ],
+     "expected": [
+      2025,
+      2,
+      15
+     ]
+    },
+    {
+     "args": [
+      2020,
+      2,
+      29,
+      12
+     ],
+     "expected": [
+      2021,
+      2,
+      28
+     ]
+    },
+    {
+     "args": [
+      2021,
+      1,
+      31,
+      -2
+     ],
+     "expected": [
+      2020,
+      11,
+      30
+     ]
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef add_months_clamp(year,month,day,months):\n    total=(year*12+(month-1))+months; y=total//12; mo=total%12+1\n    leap=y%4==0 and (y%100!=0 or y%400==0)\n    mdays=[31,29 if leap else 28,31,30,31,30,31,31,30,31,30,31][mo-1]\n    return [y,mo,min(day,mdays)]\n"
+  },
+  {
+   "id": "F-031",
+   "split": "dev",
+   "family": "data",
+   "edge_tags": [],
+   "name": "valid_ipv4",
+   "func_name": "valid_ipv4",
+   "signature": "def valid_ipv4(s):",
+   "prompt": "Write valid_ipv4(s). True iff s is dotted IPv4: exactly four decimal parts 0-255, digits only, no leading zeros unless part is exactly '0', no whitespace/signs/empty parts. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "192.168.0.1"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "256.0.0.1"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "01.2.3.4"
+     ],
+     "expected": false
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "0.0.0.0"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "1.2.3"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "1.2.3.4.5"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "a.b.c.d"
+     ],
+     "expected": false
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef valid_ipv4(s):\n    parts=s.split(\".\")\n    if len(parts)!=4: return False\n    for p in parts:\n        if not p.isdigit() or (len(p)>1 and p[0]==\"0\") or int(p)>255: return False\n    return True\n"
+  },
+  {
+   "id": "F-032",
+   "split": "A",
+   "family": "data",
+   "edge_tags": [],
+   "name": "hex_to_rgb",
+   "func_name": "hex_to_rgb",
+   "signature": "def hex_to_rgb(s):",
+   "prompt": "Write hex_to_rgb(s). Parse '#RRGGBB' (hex digits either case) to [r,g,b] integers. Raise ValueError on missing '#', wrong length or non-hex characters. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "#ff8000"
+     ],
+     "expected": [
+      255,
+      128,
+      0
+     ]
+    },
+    {
+     "args": [
+      "#000000"
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      "#ABCDEF"
+     ],
+     "expected": [
+      171,
+      205,
+      239
+     ]
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "ff8000"
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      "#fff"
+     ],
+     "raises": "ValueError"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef hex_to_rgb(s):\n    m=re.fullmatch(r\"#([0-9a-fA-F]{6})\",s)\n    if not m: raise ValueError(\"hex\")\n    h=m.group(1); return [int(h[i:i+2],16) for i in (0,2,4)]\n"
+  },
+  {
+   "id": "F-033",
+   "split": "B",
+   "family": "data",
+   "edge_tags": [],
+   "name": "rgb_to_hex",
+   "func_name": "rgb_to_hex",
+   "signature": "def rgb_to_hex(r, g, b):",
+   "prompt": "Write rgb_to_hex(r, g, b). Return lowercase '#rrggbb'. Each component must be int 0-255 (booleans not allowed); raise ValueError otherwise. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      255,
+      128,
+      0
+     ],
+     "expected": "#ff8000"
+    },
+    {
+     "args": [
+      0,
+      0,
+      0
+     ],
+     "expected": "#000000"
+    },
+    {
+     "args": [
+      171,
+      205,
+      239
+     ],
+     "expected": "#abcdef"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      256,
+      0,
+      0
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      -1,
+      0,
+      0
+     ],
+     "raises": "ValueError"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef rgb_to_hex(r,g,b):\n    if any(not isinstance(v,int) or isinstance(v,bool) or v<0 or v>255 for v in (r,g,b)): raise ValueError(\"range\")\n    return \"#%02x%02x%02x\"%(r,g,b)\n"
+  },
+  {
+   "id": "F-034",
+   "split": "dev",
+   "family": "algorithms",
+   "edge_tags": [],
+   "name": "eval_rpn",
+   "func_name": "eval_rpn",
+   "signature": "def eval_rpn(tokens):",
+   "prompt": "Write eval_rpn(tokens). Evaluate reverse Polish notation list of string tokens: integers (may be negative) and operators + - * /. Division truncates toward zero. Raise ValueError on unknown token, division by zero, or stack underflow/leftover values. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       "2",
+       "3",
+       "+"
+      ]
+     ],
+     "expected": 5,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "4",
+       "13",
+       "5",
+       "/",
+       "+"
+      ]
+     ],
+     "expected": 6,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "-7",
+       "2",
+       "/"
+      ]
+     ],
+     "expected": -3,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       "1",
+       "0",
+       "/"
+      ]
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       "1",
+       "+"
+      ]
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       "10",
+       "6",
+       "9",
+       "3",
+       "+",
+       "-11",
+       "*",
+       "/",
+       "*",
+       "17",
+       "+",
+       "5",
+       "+"
+      ]
+     ],
+     "expected": 22,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef eval_rpn(tokens):\n    st=[]\n    for t in tokens:\n        if t in \"+-*/\":\n            if len(st)<2: raise ValueError(\"stack\")\n            b=st.pop(); a=st.pop()\n            if t==\"+\": st.append(a+b)\n            elif t==\"-\": st.append(a-b)\n            elif t==\"*\": st.append(a*b)\n            else:\n                if b==0: raise ValueError(\"zero\")\n                st.append(int(a/b))\n        else:\n            try: st.append(int(t))\n            except Exception: raise ValueError(\"token\")\n    if len(st)!=1: raise ValueError(\"stack\")\n    return st[0]\n"
+  },
+  {
+   "id": "F-035",
+   "split": "A",
+   "family": "algorithms",
+   "edge_tags": [],
+   "name": "grid_shortest",
+   "func_name": "grid_shortest",
+   "signature": "def grid_shortest(grid, start, goal):",
+   "prompt": "Write grid_shortest(grid, start, goal). Grid cells 0 free, 1 wall. start/goal are [row,col]. Return fewest 4-directional steps from start to goal, 0 if same free cell, -1 if unreachable, out of bounds, or start/goal is a wall. Empty grid returns -1. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": 2,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       2
+      ]
+     ],
+     "expected": 4,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef grid_shortest(grid,start,goal):\n    if not grid or not grid[0]: return -1\n    R,C=len(grid),len(grid[0]); s=tuple(start); g=tuple(goal)\n    def ok(p): return 0<=p[0]<R and 0<=p[1]<C and grid[p[0]][p[1]]!=1\n    if not ok(s) or not ok(g): return -1\n    dq=deque([(s,0)]); seen={s}\n    while dq:\n        (r,c),d=dq.popleft()\n        if (r,c)==g: return d\n        for dr,dc in ((1,0),(-1,0),(0,1),(0,-1)):\n            p=(r+dr,c+dc)\n            if ok(p) and p not in seen: seen.add(p); dq.append((p,d+1))\n    return -1\n"
+  },
+  {
+   "id": "F-036",
+   "split": "B",
+   "family": "algorithms",
+   "edge_tags": [],
+   "name": "island_count",
+   "func_name": "island_count",
+   "signature": "def island_count(grid):",
+   "prompt": "Write island_count(grid). Count connected groups of 1s using 4-directional adjacency (diagonals do not connect). Empty grid returns 0. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 2,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        0,
+        0
+       ]
+      ]
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        1,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 5,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef island_count(grid):\n    if not grid: return 0\n    R,C=len(grid),len(grid[0]); seen=set(); count=0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c]==1 and (r,c) not in seen:\n                count+=1; dq=deque([(r,c)]); seen.add((r,c))\n                while dq:\n                    x,y=dq.popleft()\n                    for dr,dc in ((1,0),(-1,0),(0,1),(0,-1)):\n                        p=(x+dr,y+dc)\n                        if 0<=p[0]<R and 0<=p[1]<C and grid[p[0]][p[1]]==1 and p not in seen:\n                            seen.add(p); dq.append(p)\n    return count\n"
+  },
+  {
+   "id": "F-037",
+   "split": "dev",
+   "family": "algorithms",
+   "edge_tags": [],
+   "name": "word_ladder_steps",
+   "func_name": "word_ladder_steps",
+   "signature": "def word_ladder_steps(words, start, end):",
+   "prompt": "Write word_ladder_steps(words, start, end). Each step changes exactly one letter; intermediate words must be in words list; end must be in list unless start==end (return 0). Return fewest steps or -1 if impossible. All words same length, lowercase. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       "hot",
+       "dot",
+       "dog",
+       "lot",
+       "log",
+       "cog"
+      ],
+      "hit",
+      "cog"
+     ],
+     "expected": 4,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      "a",
+      "c"
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "hot"
+      ],
+      "hot",
+      "hot"
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       "aaa",
+       "aab",
+       "abb",
+       "bbb"
+      ],
+      "aaa",
+      "bbb"
+     ],
+     "expected": 3,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       "abc"
+      ],
+      "abc",
+      "abd"
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef word_ladder_steps(words,start,end):\n    if start==end: return 0\n    ws=set(words)\n    if end not in ws: return -1\n    dq=deque([(start,0)]); seen={start}\n    while dq:\n        w,d=dq.popleft()\n        for i in range(len(w)):\n            for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                v=w[:i]+ch+w[i+1:]\n                if v==end: return d+1\n                if v in ws and v not in seen: seen.add(v); dq.append((v,d+1))\n    return -1\n"
+  },
+  {
+   "id": "F-038",
+   "split": "A",
+   "family": "algorithms",
+   "edge_tags": [],
+   "name": "coin_change_ways",
+   "func_name": "coin_change_ways",
+   "signature": "def coin_change_ways(amount, coins):",
+   "prompt": "Write coin_change_ways(amount, coins). Count combinations (order does not matter) of coin denominations summing to amount; unlimited coins, duplicate denominations count once. Amount 0 has 1 way. Raise ValueError if amount negative or any coin <=0. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      5,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     "expected": 4,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      0,
+      [
+       1
+      ]
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      3,
+      [
+       2
+      ]
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -1,
+      [
+       1
+      ]
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      10,
+      [
+       2,
+       5,
+       3,
+       6
+      ]
+     ],
+     "expected": 5,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      5,
+      [
+       1,
+       1,
+       2
+      ]
+     ],
+     "expected": 3,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef coin_change_ways(amount,coins):\n    if amount<0: raise ValueError(\"neg\")\n    dp=[0]*(amount+1); dp[0]=1\n    for c in sorted(set(coins)):\n        if c<=0: raise ValueError(\"coin\")\n        for x in range(c,amount+1): dp[x]+=dp[x-c]\n    return dp[amount]\n"
+  },
+  {
+   "id": "F-039",
+   "split": "B",
+   "family": "strings",
+   "edge_tags": [],
+   "name": "min_window",
+   "func_name": "min_window",
+   "signature": "def min_window(s, t):",
+   "prompt": "Write min_window(s, t). Return shortest substring of s containing every character of t with at least its multiplicity in t (case-sensitive). Ties: earliest start. Return empty string if impossible or t empty. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "ADOBECODEBANC",
+      "ABC"
+     ],
+     "expected": "BANC"
+    },
+    {
+     "args": [
+      "a",
+      "aa"
+     ],
+     "expected": ""
+    },
+    {
+     "args": [
+      "ab",
+      "b"
+     ],
+     "expected": "b"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "aa",
+      "aa"
+     ],
+     "expected": "aa"
+    },
+    {
+     "args": [
+      "abc",
+      "cba"
+     ],
+     "expected": "abc"
+    },
+    {
+     "args": [
+      "",
+      "a"
+     ],
+     "expected": ""
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef min_window(s,t):\n    if not t or not s: return \"\"\n    need=Counter(t); have=Counter(); formed=0; best=None; l=0\n    for r,ch in enumerate(s):\n        have[ch]+=1\n        if ch in need and have[ch]==need[ch]: formed+=1\n        while formed==len(need):\n            if best is None or r-l+1<len(best): best=s[l:r+1]\n            have[s[l]]-=1\n            if s[l] in need and have[s[l]]<need[s[l]]: formed-=1\n            l+=1\n    return best or \"\"\n"
+  },
+  {
+   "id": "F-040",
+   "split": "dev",
+   "family": "data",
+   "edge_tags": [],
+   "name": "parse_key_values",
+   "func_name": "parse_key_values",
+   "signature": "def parse_key_values(s):",
+   "prompt": "Write parse_key_values(s). Parse semicolon-separated key=value pairs; strip whitespace around keys/values; values may contain '=' (split on first); duplicate keys: last wins; empty/whitespace string returns {}. Raise ValueError if a pair has no '=' or empty key. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      "a=1; b=2"
+     ],
+     "expected": {
+      "a": "1",
+      "b": "2"
+     }
+    },
+    {
+     "args": [
+      "a=1;a=2"
+     ],
+     "expected": {
+      "a": "2"
+     }
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": {}
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      "x = a=b ; y= "
+     ],
+     "expected": {
+      "x": "a=b",
+      "y": ""
+     }
+    },
+    {
+     "args": [
+      "a"
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      "=1"
+     ],
+     "raises": "ValueError"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef parse_key_values(s):\n    out={}\n    if not s.strip(): return out\n    for part in s.split(\";\"):\n        if \"=\" not in part: raise ValueError(\"pair\")\n        k,v=part.split(\"=\",1); k=k.strip(); v=v.strip()\n        if not k: raise ValueError(\"key\")\n        out[k]=v\n    return out\n"
+  },
+  {
+   "id": "F-041",
+   "split": "A",
+   "family": "data",
+   "edge_tags": [],
+   "name": "duration_format",
+   "func_name": "duration_format",
+   "signature": "def duration_format(n):",
+   "prompt": "Write duration_format(n). Format non-negative seconds using largest units d,h,m,s omitting zero units, joined by single space, e.g. 90061 -> '1d 1h 1m 1s'; 0 -> '0s'. Raise ValueError if negative. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      90061
+     ],
+     "expected": "1d 1h 1m 1s"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "0s"
+    },
+    {
+     "args": [
+      3600
+     ],
+     "expected": "1h"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -5
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      61
+     ],
+     "expected": "1m 1s"
+    },
+    {
+     "args": [
+      86400
+     ],
+     "expected": "1d"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef duration_format(n):\n    if n<0: raise ValueError(\"neg\")\n    d,rem=divmod(n,86400); h,rem=divmod(rem,3600); m,s=divmod(rem,60)\n    parts=[]\n    for v,u in ((d,\"d\"),(h,\"h\"),(m,\"m\"),(s,\"s\")):\n        if v: parts.append(f\"{v}{u}\")\n    return \" \".join(parts) if parts else \"0s\"\n"
+  },
+  {
+   "id": "F-042",
+   "split": "B",
+   "family": "data",
+   "edge_tags": [],
+   "name": "money_format",
+   "func_name": "money_format",
+   "signature": "def money_format(cents):",
+   "prompt": "Write money_format(cents). Format integer cents as decimal string with thousands separators in whole part and exactly two fraction digits; negative gets leading '-'. Zero is '0.00'. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      123456
+     ],
+     "expected": "1,234.56"
+    },
+    {
+     "args": [
+      5
+     ],
+     "expected": "0.05"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "0.00"
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      -123456789
+     ],
+     "expected": "-1,234,567.89"
+    },
+    {
+     "args": [
+      -5
+     ],
+     "expected": "-0.05"
+    },
+    {
+     "args": [
+      100000
+     ],
+     "expected": "1,000.00"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef money_format(cents):\n    sign=\"-\" if cents<0 else \"\"; cents=abs(cents)\n    return f\"{sign}{cents//100:,}.{cents%100:02d}\"\n"
+  },
+  {
+   "id": "F-043",
+   "split": "dev",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "moving_median",
+   "func_name": "moving_median",
+   "signature": "def moving_median(xs, w):",
+   "prompt": "Write moving_median(xs, w). Return medians (floats) of each contiguous window size w; even window averages two middle values. If w>len(xs) return []. Raise ValueError if w<=0. Do not mutate input. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       1,
+       3,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      2.0,
+      2.5
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5,
+       1,
+       4,
+       2
+      ],
+      3
+     ],
+     "expected": [
+      4.0,
+      2.0
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      5
+     ],
+     "expected": [],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1
+      ],
+      0
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      [
+       2,
+       2,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      2.0,
+      2.0
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef moving_median(xs,w):\n    if w<=0: raise ValueError(\"w\")\n    out=[]\n    for i in range(len(xs)-w+1):\n        win=sorted(xs[i:i+w]); m=w//2\n        out.append(float(win[m]) if w%2 else (win[m-1]+win[m])/2)\n    return out\n"
+  },
+  {
+   "id": "F-044",
+   "split": "A",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "poly_eval",
+   "func_name": "poly_eval",
+   "signature": "def poly_eval(coeffs, x):",
+   "prompt": "Write poly_eval(coeffs, x). Coeffs are highest-degree first; evaluate polynomial at x. Empty coeffs is zero polynomial returning 0. Negative coefficients allowed. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       2,
+       0,
+       -1
+      ],
+      3
+     ],
+     "expected": 17,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      99
+     ],
+     "expected": 5,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      7
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       0,
+       0
+      ],
+      2
+     ],
+     "expected": 8,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       1,
+       -2,
+       1
+      ],
+      -1
+     ],
+     "expected": 4,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef poly_eval(coeffs,x):\n    total=0\n    for c in coeffs: total=total*x+c\n    return total\n"
+  },
+  {
+   "id": "F-045",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "poly_derivative",
+   "func_name": "poly_derivative",
+   "signature": "def poly_derivative(coeffs):",
+   "prompt": "Write poly_derivative(coeffs). Coeffs highest-degree first; return derivative coefficients highest first, stripping leading zeros but keeping at least [0]. Constant/empty polynomial returns [0]. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       3,
+       0,
+       -2,
+       5
+      ]
+     ],
+     "expected": [
+      9,
+      0,
+      -2
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": [
+      0
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      2,
+      0
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       0,
+       0,
+       5
+      ]
+     ],
+     "expected": [
+      0
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      2
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef poly_derivative(coeffs):\n    n=len(coeffs)-1\n    if n<=0: return [0]\n    out=[coeffs[i]*(n-i) for i in range(n)]\n    while len(out)>1 and out[0]==0: out.pop(0)\n    return out\n"
+  },
+  {
+   "id": "F-046",
+   "split": "dev",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "matrix_multiply",
+   "func_name": "matrix_multiply",
+   "signature": "def matrix_multiply(a, b):",
+   "prompt": "Write matrix_multiply(a, b). Return product matrix. Raise ValueError if either empty or inner dimensions mismatch. Do not mutate inputs. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      [
+       [
+        5,
+        6
+       ],
+       [
+        7,
+        8
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       19,
+       22
+      ],
+      [
+       43,
+       50
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        4
+       ],
+       [
+        5
+       ],
+       [
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       32
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        2
+       ]
+      ],
+      [
+       [
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       6
+      ]
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "raises": "ValueError"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef matrix_multiply(a,b):\n    if not a or not b or len(a[0])!=len(b): raise ValueError(\"shape\")\n    return [[sum(a[i][k]*b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]\n"
+  },
+  {
+   "id": "F-047",
+   "split": "A",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "determinant3",
+   "func_name": "determinant3",
+   "signature": "def determinant3(m):",
+   "prompt": "Write determinant3(m). Return determinant of 3x3 matrix (integers/floats, negatives allowed). Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 1,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "expected": 0,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        0,
+        3,
+        0
+       ],
+       [
+        0,
+        0,
+        4
+       ]
+      ]
+     ],
+     "expected": 24,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef determinant3(m):\n    return (m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])\n           -m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])\n           +m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]))\n"
+  },
+  {
+   "id": "F-048",
+   "split": "B",
+   "family": "numbers",
+   "edge_tags": [],
+   "name": "triangle_area",
+   "func_name": "triangle_area",
+   "signature": "def triangle_area(a, b, c):",
+   "prompt": "Write triangle_area(a, b, c). Return area by Heron formula as float. Raise ValueError if any side <=0 or triangle inequality fails (including degenerate). Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      3,
+      4,
+      5
+     ],
+     "expected": 6.0
+    },
+    {
+     "args": [
+      1,
+      1,
+      1
+     ],
+     "expected": 0.4330127018922193
+    },
+    {
+     "args": [
+      5,
+      5,
+      6
+     ],
+     "expected": 12.0
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      1,
+      2,
+      3
+     ],
+     "raises": "ValueError"
+    },
+    {
+     "args": [
+      0,
+      1,
+      1
+     ],
+     "raises": "ValueError"
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef triangle_area(a,b,c):\n    if a<=0 or b<=0 or c<=0 or a+b<=c or a+c<=b or b+c<=a: raise ValueError(\"triangle\")\n    s=(a+b+c)/2; return math.sqrt(s*(s-a)*(s-b)*(s-c))\n"
+  },
+  {
+   "id": "F-049",
+   "split": "dev",
+   "family": "data",
+   "edge_tags": [],
+   "name": "deep_get_default",
+   "func_name": "deep_get_default",
+   "signature": "def deep_get_default(d, path, default):",
+   "prompt": "Write deep_get_default(d, path, default). Follow path keys through dicts; integer keys index lists (negative allowed within range). Return default if any step missing/out of range/wrong type. Empty path returns d itself. Note: a stored None is returned, not default. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      {
+       "a": {
+        "b": [
+         10,
+         20
+        ]
+       }
+      },
+      [
+       "a",
+       "b",
+       1
+      ],
+      -1
+     ],
+     "expected": 20,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "a": null
+      },
+      [
+       "a"
+      ],
+      -1
+     ],
+     "expected": null,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "a": 1
+      },
+      [
+       "b"
+      ],
+      -1
+     ],
+     "expected": -1,
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       -1
+      ],
+      0
+     ],
+     "expected": 2,
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "a": 1
+      },
+      [],
+      0
+     ],
+     "expected": {
+      "a": 1
+     },
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      {
+       "a": [
+        1
+       ]
+      },
+      [
+       "a",
+       5
+      ],
+      9
+     ],
+     "expected": 9,
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef deep_get_default(d,path,default):\n    cur=d\n    for key in path:\n        if isinstance(cur,dict) and key in cur: cur=cur[key]\n        elif isinstance(cur,list) and isinstance(key,int) and -len(cur)<=key<len(cur): cur=cur[key]\n        else: return default\n    return cur\n"
+  },
+  {
+   "id": "F-050",
+   "split": "A",
+   "family": "collections",
+   "edge_tags": [],
+   "name": "stable_partition",
+   "func_name": "stable_partition",
+   "signature": "def stable_partition(xs, threshold):",
+   "prompt": "Write stable_partition(xs, threshold). Return [below, at_or_above]: values < threshold and values >= threshold, each preserving original order, duplicates kept. Empty returns [[],[]]. Do not mutate input. Do not mutate any input unless the specification says otherwise.",
+   "public_tests": [
+    {
+     "args": [
+      [
+       3,
+       1,
+       4,
+       1,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      [
+       1,
+       1
+      ],
+      [
+       3,
+       4,
+       5
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [],
+      2
+     ],
+     "expected": [
+      [],
+      []
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       2,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      [],
+      [
+       2,
+       2
+      ]
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "hidden_tests": [
+    {
+     "args": [
+      [
+       -1,
+       0,
+       1
+      ],
+      0
+     ],
+     "expected": [
+      [
+       -1
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "check_no_mutation": true
+    },
+    {
+     "args": [
+      [
+       5,
+       4,
+       3
+      ],
+      10
+     ],
+     "expected": [
+      [
+       5,
+       4,
+       3
+      ],
+      []
+     ],
+     "check_no_mutation": true
+    }
+   ],
+   "reference_solution": "import math, re\nfrom collections import Counter, deque\ndef stable_partition(xs,threshold):\n    return [[x for x in xs if x<threshold],[x for x in xs if x>=threshold]]\n"
+  }
+ ]
+}

@@ -27,7 +27,8 @@ def sha256_bytes(b):
 
 def main():
     harness_path = os.path.join(REPO, "harness", "correctness.py")
-    tasks_path = os.path.join(REPO, "tasks", "correctness-hard-v1.json")
+    tasks_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "tasks", "correctness-hard-v1.json")
+    if not os.path.isabs(tasks_path): tasks_path = os.path.join(REPO, tasks_path)
     runner_path = os.path.join(HERE, "run_kaggle.py")
     harness_src = open(harness_path, encoding="utf-8").read()
     tasks_doc = json.load(open(tasks_path, encoding="utf-8"))
@@ -53,9 +54,8 @@ def main():
             "tasks_file_sha256_before_strip": sha256_bytes(
                 open(tasks_path, "rb").read()),
             "tasks_embedded": len(tasks_doc["tasks"]),
-            "splits": {s: sum(1 for t in tasks_doc["tasks"]
-                              if t["split"] == s)
-                       for s in ("dev", "A", "B")},
+            "splits": {s: sum(1 for t in tasks_doc["tasks"] if t["split"] == s) for s in ("dev", "A", "B")},
+            "tasks_file": os.path.basename(tasks_path),
             "stripped_fields_per_task": list(STRIP),
             "stripped_field_count": stripped,
         },
