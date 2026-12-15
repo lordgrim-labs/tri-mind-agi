@@ -1,11 +1,11 @@
 # Tri-Mind AGI — Worker, Sparse Observer, and Morality: a step toward general intelligence on a phone
 
-**Tri-mind AGI is an open research prototype by [Odiwuor Zacharia Omollo](https://github.com/omollohzack) (Omolloh Zack, handle `omollohzack`), first work of Lordgrim Labs.** It asks whether early artificial general intelligence (AGI) can be composed from three roles around one small model — a **Worker** that acts, a sparse **Observer** that stays silent unless surprised, and a **Morality** component that argues harm against benefit — then distilled into one efficient on-device model with a memory that distills essence and discards dross.
+**Tri-mind AGI is an open research prototype by [Odiwuor Zacharia Omollo](https://github.com/omollohzack), first work of Lordgrim Labs.** It asks whether early artificial general intelligence (AGI) can be composed from three roles around one small model — a **Worker** that acts, a sparse **Observer** that stays silent unless surprised, and a **Morality** component that argues harm against benefit — then distilled into one efficient on-device model with a memory that distills essence and discards dross.
 
 > **Honest status (15 December 2026): early research prototype, not AGI, not a traditional LLM with a new label.** Measured results support the Morality layer and the sparse Observer as a monitor; they refute the Observer as a fixer so far. Every claim below links to raw results in this repository. Evidence first, raw data before claims.
 
 - **Paper (working draft):** [The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence](https://github.com/lordgrim-labs/tri-mind-agi/blob/main/paper/PAPER.md)
-- **Author:** Odiwuor Zacharia Omollo (Omolloh Zack) — [GitHub @omollohzack](https://github.com/omollohzack) · [Portfolio](https://omollohzack.github.io/) · [Lordgrim Labs](https://github.com/lordgrim-labs)
+- **Author:** Odiwuor Zacharia Omollo — [GitHub @omollohzack](https://github.com/omollohzack) · [Portfolio](https://omollohzack.github.io/) · [Lordgrim Labs](https://github.com/lordgrim-labs)
 - **First distilled model:** `Lordgrim v1.0.gguf` — 379 MiB, Q4_K_M GGUF, Qwen2.5-0.5B-Instruct base, experimental prototype for the paper (too small to present as capable; a larger 2–4 GB GI MVP for Galaxy S25+ / Dell Latitude is in progress). Model card: [`distill/lordgrim-v1/`](distill/lordgrim-v1/)
 - **Prior paper:** Omolloh Zack & Rehan (2026), *When AI Begins to Introspect*, DOI [10.5281/zenodo.24872539](https://doi.org/10.5281/zenodo.24872539)
 
@@ -75,7 +75,7 @@ Minsky's Society of Mind / Emotion Machine; Baars' Global Workspace Theory; Anth
 
 ## Citation
 
-If you reference this work, cite: Odiwuor Zacharia Omollo (Omolloh Zack), *The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence*, Lordgrim Labs, 2026. https://github.com/lordgrim-labs/tri-mind-agi — see [`CITATION.cff`](CITATION.cff).
+If you reference this work, cite: Odiwuor Zacharia Omollo, *The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence*, Lordgrim Labs, 2026. https://github.com/lordgrim-labs/tri-mind-agi — see [`CITATION.cff`](CITATION.cff).
 
 ## Licence
 

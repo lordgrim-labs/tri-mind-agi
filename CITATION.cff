@@ -5,7 +5,6 @@ type: software
 authors:
   - family-names: Omollo
     given-names: Odiwuor Zacharia
-    alias: Omolloh Zack
 repository-code: "https://github.com/lordgrim-labs/tri-mind-agi"
 url: "https://github.com/lordgrim-labs/tri-mind-agi"
 abstract: "Open research prototype toward general intelligence: a Worker that acts, a sparse Observer that chips in only on surprise/unease, and a Morality component that argues harm against benefit, distilled into one efficient on-device GGUF model with essence memory. Early prototype, not AGI; measured results and kill criteria included."
