@@ -28,7 +28,9 @@ Env knobs:
   TRI_MIND_LIMIT      tasks per split (smoke only; default all)
   TRI_MIND_OUT        output dir (default /kaggle/working/tri-mind-out
                       on Kaggle, else ./tri-mind-out)
-  TRI_MIND_SKIP_PIP   1 = do not pip-install/upgrade transformers
+  TRI_MIND_SKIP_PIP   1 = smoke-test preinstalled stack only, no
+                      isolated fallback install either (deps are never
+                      pip-installed into site-packages; see ensure_deps)
   TRI_MIND_MOCK       1 = mock backend, 1 task (pipeline smoke ONLY)
 
 Outputs per split: <split>.jsonl (full harness log), <split>.scores.json,
@@ -146,28 +148,104 @@ class TransformersBackend:
             model=self.model, token_count_method="tokenizer_ids")
 
 
-def ensure_deps():
+# Fallback pins, used ONLY inside an isolated --target directory (see
+# ensure_deps). Never installed into Kaggle's site-packages: the pinned
+# downgrade on 15 Dec clashed with Kaggle's preinstalled stack
+# (keras_nlp crash) before any generation.
+_FALLBACK_PINS = ["transformers==4.56.2", "huggingface-hub==0.36.0",
+                  "accelerate==1.12.0"]
+# model-id fragment -> transformers model_type that must be registered
+# for AutoModelForCausalLM to load it (granite-4.0* checkpoints carry
+# model_type "granitemoehybrid", added to transformers in May 2025).
+_KNOWN_MODEL_TYPES = {"granite-4.0": "granitemoehybrid"}
+
+
+def _smoke_deps(model_id):
+    """Import smoke check, run BEFORE any model download.
+
+    Imports the preinstalled torch/transformers/accelerate stack and
+    the exact classes the backend uses, prints versions, and (for
+    known model families) verifies the architecture is registered.
+    Returns a versions dict; raises on any failure.
+    """
+    import accelerate
+    import huggingface_hub
+    import torch
+    import transformers
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: F401
+    versions = {"python": sys.version.split()[0],
+                "torch": torch.__version__,
+                "transformers": transformers.__version__,
+                "accelerate": accelerate.__version__,
+                "huggingface_hub": huggingface_hub.__version__}
+    for fragment, model_type in _KNOWN_MODEL_TYPES.items():
+        if fragment in model_id:
+            from transformers.models.auto.configuration_auto import (
+                CONFIG_MAPPING)
+            if model_type not in CONFIG_MAPPING:
+                raise ImportError(
+                    f"transformers {transformers.__version__} does not "
+                    f"register model_type {model_type!r} needed by "
+                    f"{model_id}")
+            versions["model_type_checked"] = model_type
+    print("deps smoke OK:", json.dumps(versions), flush=True)
+    return versions
+
+
+def ensure_deps(model_id=DEFAULT_MODEL):
+    """Use the preinstalled stack; never downgrade it in place.
+
+    History: unpinned `pip install -U` (14 Dec) pulled an incompatible
+    transformers/huggingface-hub combo (ImportError
+    _normalize_chat_messages); exact pins installed into Kaggle's
+    site-packages (15 Dec) downgraded transformers/huggingface-hub
+    under Kaggle's preinstalled stack and crashed (keras_nlp). Both
+    died before generation, no data.
+
+    Strategy: smoke-test the preinstalled stack first and use it as-is
+    when the imports the backend needs work. Only if that smoke fails,
+    install the pinned set into an isolated directory with
+    `pip install --target` (site-packages untouched, so nothing else
+    in Kaggle's stack can clash) and re-exec this script once with
+    that directory first on PYTHONPATH — a fresh interpreter, because
+    a half-failed transformers import leaves broken modules cached in
+    sys.modules that a sys.path tweak cannot reliably undo. The
+    re-exec marker prevents any install loop: if the isolated stack
+    also fails the smoke, the error propagates and the kernel log
+    shows both failures.
+    """
     if os.environ.get("TRI_MIND_SKIP_PIP") == "1":
-        return "skipped (TRI_MIND_SKIP_PIP=1)"
+        versions = _smoke_deps(model_id)
+        return {"strategy": "skipped pip (TRI_MIND_SKIP_PIP=1)",
+                "versions": versions}
     try:
-        import transformers  # noqa: F401
-        import torch  # noqa: F401
-        have = True
-    except Exception:
-        have = False
-    # Granite 4.x needs a recent transformers; upgrade on Kaggle where
-    # internet is enabled in kernel-metadata. Locally this is a no-op
-    # when both are already importable and TRI_MIND_SKIP_PIP is set.
-    if have and not os.path.isdir("/kaggle"):
-        return "already importable (local)"
-    # Pin: unpinned -U on 14 Dec pulled a broken transformers/hub combo
-    # (ImportError _normalize_chat_messages, kernel ERROR). Exact pins only.
+        versions = _smoke_deps(model_id)
+        strategy = ("preinstalled stack (isolated --target fallback)"
+                    if os.environ.get("TRI_MIND_DEPS_REEXEC") == "1"
+                    else "preinstalled stack, no pip install")
+        return {"strategy": strategy, "versions": versions}
+    except Exception as exc:
+        if os.environ.get("TRI_MIND_DEPS_REEXEC") == "1":
+            raise
+        print(f"deps smoke FAILED on preinstalled stack: "
+              f"{type(exc).__name__}: {exc}", flush=True)
+    target = os.environ.get("TRI_MIND_DEPS_DIR") or os.path.join(
+        "/kaggle/working" if os.path.isdir("/kaggle/working")
+        else "/tmp", "tri-mind-deps")
     cmd = [sys.executable, "-m", "pip", "install", "-q",
-           "transformers==4.56.2", "huggingface-hub==0.36.0",
-           "accelerate==1.12.0"]
+           "--target", target] + _FALLBACK_PINS
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True)
-    return "pip install transformers==4.56.2 huggingface-hub==0.36.0 accelerate==1.12.0"
+    env = dict(os.environ)
+    env["TRI_MIND_DEPS_REEXEC"] = "1"
+    env["PYTHONPATH"] = target + (
+        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    print(f"re-exec with isolated deps at {target} "
+          f"(site-packages untouched)", flush=True)
+    sys.stdout.flush()
+    os.execvpe(sys.executable,
+               [sys.executable, os.path.abspath(__file__)] + sys.argv[1:],
+               env)
 
 
 # ---------------------------------------------------------------- run
@@ -263,12 +341,11 @@ def main(argv=None):
         backend = mod.MockBackend()
         splits, limit = splits[:1], 1
     else:
-        manifest["deps"] = ensure_deps()
+        # Smoke check (imports + versions) happens inside ensure_deps,
+        # before TransformersBackend downloads the model.
+        manifest["deps"] = ensure_deps(args.model)
+        manifest["versions"] = manifest["deps"]["versions"]
         import torch
-        import transformers
-        manifest["versions"] = {"python": sys.version.split()[0],
-                                "torch": torch.__version__,
-                                "transformers": transformers.__version__}
         manifest["cuda"] = {
             "available": torch.cuda.is_available(),
             "devices": [torch.cuda.get_device_name(i)

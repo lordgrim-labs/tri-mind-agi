@@ -63,3 +63,16 @@ approaching general capability.
 ## 2026-12-15 — Kaggle run ERROR diagnosed and fixed
 - Kernel omollohzack/tri-mind-correctness-real-run ended ERROR. Log: unpinned `pip install -U transformers>=4.49` pulled incompatible transformers/huggingface-hub, ImportError `_normalize_chat_messages` before any generation. No data produced; not a result.
 - Fix: exact pins transformers==4.56.2, huggingface-hub==0.36.0, accelerate==1.12.0. Standalone rebuilt, mock smoke passed. Rerun pushed 15 Dec.
+
+## 2026-12-15 — Kaggle v2 ERROR: pinned downgrade clashed with preinstalled stack
+- Rerun with exact pins installed into Kaggle site-packages errored again
+  (pinned downgrade vs Kaggle preinstalled stack, keras_nlp crash) before
+  generation. No data produced; not a result.
+- Fix: ensure_deps now smoke-tests the preinstalled torch/transformers/
+  accelerate/huggingface-hub stack first (imports of AutoModelForCausalLM/
+  AutoTokenizer + versions printed + granitemoehybrid registration checked)
+  and uses it as-is. Only on smoke failure does it pip install the pinned
+  set into an isolated --target directory (site-packages untouched) and
+  re-exec once with that dir on PYTHONPATH. Standalone rebuilt, local mock
+  smoke passed. New kernel version pushed 15 Dec; outcome recorded when
+  the run finishes.
