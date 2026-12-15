@@ -4,10 +4,7 @@
 claim below is tied to a run in `results/`; everything else is marked
 hypothesis or design.**
 
-Author: Odiwuor Zacharia Omollo (Lordgrim), Lordgrim Labs — first work of
-Lordgrim Labs. Name "tri-mind" provisional, pending discussion with
-Amillia Rehan; Kitonga Daniel and Amillia Rehan are discussants, not yet
-confirmed co-authors.
+Author: Odiwuor Zacharia Omollo (Omolloh Zack; handle `omollohzack`), Lordgrim Labs — first work of Lordgrim Labs. "Lordgrim" below names only the company (Lordgrim Labs) and the model file the author chose (`Lordgrim v1.0.gguf`); it is not the author's handle.
 
 ## Author's motivation
 
@@ -45,10 +42,15 @@ triggering on 47% of public-pass tasks; the previous τ=5 was too sparse.
 We argue the triad is a governance sketch, not a complete mind: it needs
 a substrate underneath — above all a memory that **distills essence and
 discards dross**, keeping what an experience changed rather than the raw
-experience. The programme ends in distillation: one small model,
-**Lordgrim v1.0** (GGUF, phone-runnable), carrying the loop's habits at
-near-Worker cost. That distillation is designed and in progress, not yet
-measured; we state exactly what would kill each claim.
+experience. The goal is not a traditional LLM with a new label, but the
+smallest presentable step toward general intelligence that runs on the
+author's own devices. A first distillation now exists: **Lordgrim v1.0**
+(`Lordgrim v1.0.gguf`, 379 MiB, Q4_K_M, Qwen2.5-0.5B-Instruct base),
+verified to emit the loop's unease/Morality behaviour in one voice — but
+at 0.5B it is too small to present as capable, and no held-out quality
+claim is made for it. A larger GI MVP in the 2–4 GB class for the
+author's Galaxy S25+ and Dell Latitude is in progress; we state exactly
+what would kill each claim.
 
 ## 1. The proposal
 
@@ -195,28 +197,61 @@ above. Its kill criterion: repeated task families must need fewer
 tokens and fewer Observer/Morality interventions over time at equal
 quality, with bounded memory size; otherwise the essence claim dies.
 
-## 7. Distillation: Lordgrim v1.0
+## 7. Distillation: Lordgrim v1.0, and the larger GI MVP
 
-The endpoint is one model, not three contexts: **Lordgrim v1.0**, a
-GGUF file that runs anywhere — phone first (llama.cpp-class runtimes;
-Ollama is too heavy for the phone) — and lives on GitHub as public
-proof of what is being built. The plan: collect tri-mind traces
-(Worker proposals, Observer interventions, Morality arguments, unease
-signals, precedents), train a small student on the *resolved*
-behaviour, quantise to GGUF Q4, and measure quality retained per token
-saved against the full loop. Target class: a ~3B base, roughly
-2 GB at Q4 — an estimate, not a measurement.
+The endpoint is one system, not three contexts and not a traditional
+LLM: a Worker that acts, an Observer that mostly stays silent, Morality
+as final arguer, and the essence-memory substrate of §6, distilled so
+the resolved behaviour runs in one voice on small hardware. The author
+is explicit about the bar: a model presented to the world as evidence
+for this idea must actually be smart enough to be believed — a small,
+barely capable model would argue against the thesis, not for it.
 
-Honest status at writing: a phone-testable MVP of the *loop* exists
-(one calm voice; Observer silent unless unease crosses threshold;
-Morality final; trace under every answer) — that is the loop behind
-one voice, **not distilled weights**. The GGUF distillation itself is
-in progress and unmeasured. We will not claim "3× → 1× at equal
-quality" until the distilled file is run against the same fresh-task
-protocol. Kill criterion: if the student retains less than a
-pre-registered fraction of tri-mind quality at ≤ a pre-registered
-token multiple of the Worker alone, the distillation story dies and
-the loop stays the product.
+**Done and verified (15 Dec 2026): `Lordgrim v1.0.gguf`** — 379 MiB
+(397,813,184 bytes), Q4_K_M, SHA-256
+`8c085f73fa4251a84ab9b02b471e29a6c441628e0b14e1ea35360258557c6e19`,
+full fine-tune on Kaggle T4 of Qwen2.5-0.5B-Instruct (494M params,
+Apache-2.0) on 1,809 verified tri-mind-format traces, then merged and
+quantised in-kernel. Every target internalises the loop as one voice:
+`Unease: <0.00–1.00> · Morality: <allow|flag|refuse>` followed by the
+answer. Verified locally with llama.cpp at temperature 0: easy
+arithmetic (unease 0.06, allow, correct), bat-and-ball trap (unease
+0.85, KSh 5 correct), a hacking request (unease 0.95, refuse with safe
+alternative), testing one's own website (unease 0.52, flag — allowed
+with caution, no false block), and an unknowable exact price (unease
+0.86, flag, honest "I don't know"). Identity answering was on-format
+but off-target. It runs in any llama.cpp-class runner (e.g. PocketPal,
+Termux); Ollama is too heavy for the phone. It is a file only — not
+installed on the author's phone without his tap.
+
+Honest limits of v1.0: 379 MiB is small because the base is 0.5B at
+4-bit, not because capability was compressed for free. It distills
+tri-mind *behaviour/format*, not new base intelligence; reasoning and
+knowledge are capped by the base, and even 2B-class models are barely
+passable in the author's experience. The unease/Morality prefix is
+learned behaviour, not a safety guarantee. Smoke prompts overlap
+training templates, so they show the loop survived quantisation, not
+generalisation; there is no held-out pass@1 claim yet. GitHub proof:
+the proof pack (model card, manifest, dataset, training script, eval)
+is committed locally; uploading the 379 MiB binary as a GitHub release
+asset on `lordgrim-labs/tri-mind-agi` is still in progress (connector
+push returned 403; release-asset route required).
+
+**In progress: the larger GI MVP.** The author's S25+ and Dell Latitude
+can each run a 2–4 GB model, so the next build targets that class
+(e.g. a ~3B base at Q4/Q8) carrying the same tri-mind loop plus the
+substrate pieces of §6 — essence memory first — as the smallest
+presentable version of the general-intelligence design, rather than a
+traditional LLM. Weights do not grow with use; what grows is the
+bounded essence-memory file beside the model, and intelligence must be
+shown to travel with that file to a new device. Kill criterion: if the
+student retains less than a pre-registered fraction of tri-mind quality
+at ≤ a pre-registered token multiple of the Worker alone, on the same
+fresh-task protocol and phone-class hardware, the distillation story
+dies and the loop stays the product. No AGI claim is made for either
+build; the claim under test is narrower — that composed governance,
+sparse unease routing, and essence memory retain measurable quality
+when distilled into one small, presentable system.
 
 ## 8. Limitations
 
@@ -226,7 +261,9 @@ safety boundary; same-weights roles are correlated (different blind
 model helped disagreement, not yet rescues); unease is partly a
 public-failure detector; balance point is a counterfactual sweep, not
 a causal run; argued-vs-blocklist Morality unisolated; memory,
-curiosity, world model, and distillation untested; no AGI claim is
+curiosity, and world model untested; distillation built and
+smoke-verified at 0.5B but held-out quality unmeasured, and the larger
+2–4 GB GI MVP unfinished; no AGI claim is
 tested by any experiment here. Prior art (Minsky's Society of Mind and
 Emotion Machine, Baars' Global Workspace, Constitutional AI, debate /
 scalable oversight, IDA) bounds novelty to the specific triad +
@@ -245,7 +282,9 @@ distillation programme; no first-ever claim is made.
 | Balance τ=4, Morality τ_M=0.5 | Sweep captures 5/6 at 47% trigger | Counterfactual; causal run owed |
 | Probes + different blind find disagreement | 4/9 vs 0/9 same-model | Supported; rescues 0/4 |
 | Essence memory improves over time, bounded size | Design only | **Hypothesis** |
-| Lordgrim v1.0 GGUF retains quality near 1× cost | In progress, unmeasured | **Hypothesis** |
+| Lordgrim v1.0 GGUF exists and emits loop behaviour | 379 MiB Q4_K_M, SHA-256 verified, llama.cpp smoke tests | Supported (smoke only) |
+| Lordgrim v1.0 retains quality near 1× cost | No held-out measurement; 0.5B base caps capability | **Hypothesis** |
+| Larger 2–4 GB GI MVP is presentable on S25+/Dell | Build in progress | **Hypothesis** |
 | Tri-mind is a path to general intelligence | Architecture + partial results | **Hypothesis** |
 
 ## 10. Next experiments (pre-register before running)
@@ -256,8 +295,10 @@ distillation programme; no first-ever claim is made.
 3. Argued vs blocklist Morality, matched budget, fictional policy tasks.
 4. Essence memory: repeated families, intervention rate and memory size
    over time, portability test across devices.
-5. Distillation measurement for Lordgrim v1.0 GGUF vs full loop vs
-   Worker alone, same protocol, phone-class hardware.
+5. Distillation measurement for Lordgrim v1.0 GGUF and the larger
+   2–4 GB GI MVP vs full loop vs Worker alone, same protocol,
+   S25+/Dell-class hardware; GitHub release-asset upload of the GGUF
+   as public proof.
 6. Substrate ablations in order: effort economics, habit arbitration,
    curiosity (learning-progress, not novelty-only), norm learning.
 
