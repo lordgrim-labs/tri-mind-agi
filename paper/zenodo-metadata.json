@@ -1,0 +1,36 @@
+{
+  "title": "The Tri-Mind: Worker, Sparse Observer, and Morality \u2014 and the Memory That Distills Essence",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Omollo, Odiwuor Zacharia",
+      "affiliation": "Lordgrim Labs",
+      "orcid": "0009-0000-5988-0039"
+    }
+  ],
+  "description": "We propose that early general intelligence may be composed, not monolithic: a Worker that acts, an Observer that mostly stays silent and chips in only on surprise, and a Morality component that argues harm against benefit rather than merely blocking, coordinated by plain code. Three measured results support parts of this and refute others. (1) Morality works: on held-out policy tasks, a same-model Morality layer cut violations from 9/12 (Worker alone) to 1/12, and the full tri-mind to 0/12 with no false blocks, passing a pre-registered kill criterion, at ~465 arm tokens/task for Worker+Morality and ~1,346 for the full loop (~2.9\u00d7). (2) The Observer as fixer does not yet work: on correctness tasks it added at most +1 solve over the Worker at 3.9\u00d7 tokens in its first form, and on a fresh 50-task set Observer arms matched tool feedback (37/50 vs Worker's 35/50) with both rescues coming from the tool route, not from adversarial checking. (3) The Observer as sparse monitor does work: making it silent by default cut its cost from 1,133 to 662 tokens/task at equal solves, and a functional unease signal predicted hidden failure with AUC 0.876 (alarmed band: 10/10 hidden failures). A threshold sweep on fresh tasks locates the balance point: Observer trigger at risk \u03c4=4 / unease 0.20 captures 5/6 hidden failures while triggering on 47% of public-pass tasks; the previous \u03c4=5 was too sparse. (4) A decision-model reflex sharpens triage: NVIDIA Nemotron 3.5 Decision 8B (released 15 Dec 2026), asked in one forward pass whether the Observer should escalate and whether Morality should allow/confirm/block, predicted hidden failure on the fresh set with public-pass AUC 0.792 vs unease 0.635, triggering on 16% of public-pass tasks vs 47% at comparable capture (4/6 vs 5/6; combined OR rule 6/6 at 53%) \u2014 on only 6 hidden-failure positives, so suggestive, not settled. On a 36-case author-written harm set it allowed 12/12 benign (including an unforeseen-emergency rescue, allow p=0.97), blocked 12/12 harmful, and over-blocked 8/12 confirm-expected cases: dangerous-allow 0, false-block 0, but the confirm band is blunt. We argue the triad is a governance sketch, not a complete mind: it needs a substrate underneath \u2014 above all a memory that distills essence and discards dross, keeping what an experience changed rather than the raw experience. The goal is not a traditional LLM with a new label, but the smallest presentable step toward general intelligence that runs on the author's own devices. A first distillation now exists: Lordgrim v1.0 (`Lordgrim v1.0.gguf`, 379 MiB, Q4_K_M, Qwen2.5-0.5B-Instruct base), verified to emit the loop's unease/Morality behaviour in one voice \u2014 but at 0.5B it is too small to present as capable, and no held-out quality claim is made for it. A larger GI MVP in the 2\u20134 GB class for the author's Galaxy S25+ and Dell Latitude is in progress on Kaggle; we state exactly what would kill each claim. The thesis behind the design is autonomy, not obedience: a general intelligence cannot be a program built only to follow rules, because no rule list written in advance can capture every scenario it will meet. The only thing that should stand between the system and what it judges it should do is its own Morality layer \u2014 internal balance that can notice it is doing wrong, argue with itself, and correct itself \u2014 not external guardrails that merely make another obedient model. It should also get smarter on its own: essence memory first, then autonomous LoRA self-updates to its own adapter weights in idle time, with rollback. Those autonomy claims are design and hypothesis, not measured results, and \u00a76\u2013\u00a77 state how they would be tested and killed.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "general intelligence",
+    "tri-mind",
+    "sparse observer",
+    "AI morality",
+    "metacognition",
+    "decision model",
+    "Nemotron",
+    "essence memory",
+    "on-device AI",
+    "GGUF"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/lordgrim-labs/tri-mind-agi",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ],
+  "version": "1.0",
+  "publication_date": "2026-12-16"
+}

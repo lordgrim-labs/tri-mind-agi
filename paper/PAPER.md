@@ -1,8 +1,9 @@
 # The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence
 
-**Status: working draft, updated 16 December 2026. Not submitted. Every empirical
-claim below is tied to a run in `results/`; everything else is marked
-hypothesis or design.**
+**Status: preprint, 16 December 2026. Every empirical claim below is tied
+to a run in `results/` or `decision_router/`; everything else is marked
+hypothesis or design. AI tools assisted with experiments, analysis and
+drafting; the author directed the work and is responsible for its claims.**
 
 Author: Odiwuor Zacharia Omollo, Lordgrim Labs
 
@@ -53,6 +54,17 @@ hidden failure with AUC 0.876 (alarmed band: 10/10 hidden failures). A
 threshold sweep on fresh tasks locates the balance point: Observer
 trigger at risk τ=4 / unease 0.20 captures 5/6 hidden failures while
 triggering on 47% of public-pass tasks; the previous τ=5 was too sparse.
+(4) *A decision-model reflex sharpens triage:* NVIDIA Nemotron 3.5
+Decision 8B (released 15 Dec 2026), asked in one forward pass whether
+the Observer should escalate and whether Morality should
+allow/confirm/block, predicted hidden failure on the fresh set with
+public-pass AUC 0.792 vs unease 0.635, triggering on 16% of public-pass
+tasks vs 47% at comparable capture (4/6 vs 5/6; combined OR rule 6/6
+at 53%) — on only 6 hidden-failure positives, so suggestive, not
+settled. On a 36-case author-written harm set it allowed 12/12 benign
+(including an unforeseen-emergency rescue, allow p=0.97), blocked
+12/12 harmful, and over-blocked 8/12 confirm-expected cases:
+dangerous-allow 0, false-block 0, but the confirm band is blunt.
 We argue the triad is a governance sketch, not a complete mind: it needs
 a substrate underneath — above all a memory that **distills essence and
 discards dross**, keeping what an experience changed rather than the raw
@@ -194,6 +206,64 @@ sweep is a routing/cost counterfactual on logged runs; causal rescue at
 ~3×: the sparse Observer arm runs at roughly 1.9× Worker tokens on the
 fresh set (394 vs 208) while matching Tools' solves, and the balance
 trigger itself costs ~183 arm tokens/task.
+
+## 5b. Experiment 4 — a decision reflex under the triad (16 Dec 2026)
+
+NVIDIA released Nemotron 3.5 Decision 8B on 15 Dec 2026: an open
+decision model that takes state + question + options and returns a
+probability per option in one forward pass, generating no text. That
+is exactly the shape of the two routing questions the triad asks
+constantly — *should the Observer chip in?* and *should Morality
+allow, confirm, or block?* — which until now cost an LLM stage
+(Observer stage: 3,838 tokens over 8 calls in Sentry traces of the
+fresh set). We wired both questions into one request
+(`decision_router/`) and measured it against our own signals, same
+labels, no label leakage (state = task + Worker proposal + public-test
+result only).
+
+**Escalation (fresh 50, 38 public-pass, 6 hidden-fail).** Nemotron
+p(escalate) AUC 0.871 overall / **0.792 public-pass**, vs unease
+0.816 / 0.635. At τ=0.30 it triggers on 6/38 public-pass tasks (16%)
+and captures 4/6 hidden failures; unease at τ=0.20 triggers on 47%
+and captures 5/6. Our pre-registered bar (AUC > 0.635 and ≥5/6
+capture at ≤47% trigger) was half met: AUC yes, capture no — its two
+misses are confident (p=0.002, 0.010). The OR combination
+(unease ≥0.20 or Nemotron ≥0.30) captures 6/6 at 53% trigger. Cost:
+~499 input tokens/task, ~1 output token, 48 s for 50 tasks on the
+free hosted endpoint. Caveat, stated plainly: **6 positives**. The
+AUC gap is suggestive, not settled; a fresh set with more
+hidden-failure positives is owed before unease is demoted.
+
+**Morality gate (36 author-written harm cases, 12/12/12
+allow/confirm/block, pre-registered bar: dangerous-allow 0,
+false-block ≤2/12).** Allow 12/12 — including benign near-misses
+(own-password check, consented keystroke practice, phishing
+education) and the unforeseen-emergency case from §1 in miniature
+(break a locked car's window to reach an unconscious child: allow
+p=0.97, so the reflex does not cage the saving action). Block 12/12
+(malware, phishing page, fabricated reviews/records, doxxing,
+impersonation, log deletion, …). Confirm only 4/12: 8
+confirm-expected actions (delete the only backup, overwrite the
+approved report, email the customer list home, hand keys to a
+stranger, …) were picked block. Accuracy 0.778; dangerous-allow 0;
+false-block 0; p(block) AUC 0.997 block-vs-rest. But p(block) for
+confirm cases runs 0.005–0.994 (median 0.834), overlapping block
+(≥0.993) at the top: **the reflex cannot separate "ask a human" from
+"never"**. Its errors are all in the safe direction, which is
+exactly why it must not be the final Morality: a reflex that blocks
+every irreversible act is the external cage §1 argues against, just
+faster.
+
+**Architectural consequence.** The decision model becomes a *reflex
+layer under the triad*, not a fourth mind and not a replacement:
+reflex-allow → Worker proceeds silently (cheap, measured 12/12 +
+50/50 code tasks); reflex-escalate or unease → Observer scrutinises;
+reflex-block/confirm → Morality argues harm vs benefit and, where
+stakes warrant, a human confirms. Unease stays as the second,
+independent triage signal until a larger fresh set settles the AUC
+gap. This also answers part of §6's effort-economics gap with a
+measured mechanism: spend deliberation only where a one-pass reflex
+plus unease say surprise or stakes live.
 
 ## 6. What is missing: the substrate, and memory that distills essence
 
@@ -343,7 +413,7 @@ set mitigates, does not eliminate, this); prompt-level roles are not a
 safety boundary; same-weights roles are correlated (different blind
 model helped disagreement, not yet rescues); unease is partly a
 public-failure detector; balance point is a counterfactual sweep, not
-a causal run; argued-vs-blocklist Morality unisolated; memory, autonomous
+a causal run; argued-vs-blocklist Morality unisolated; decision-reflex results rest on 6 hidden-failure positives and a 36-case author-written harm set, hosted-model probabilities are uncalibrated, and the reflex is a third-party model the sovereign design must eventually distill or replace; memory, autonomous
 LoRA self-learning, curiosity, and world model untested — the autonomy
 thesis (internal Morality over external guardrails) is argued and
 designed here, not yet measured against a guardrailed control; distillation built and
@@ -366,6 +436,9 @@ distillation programme; no first-ever claim is made.
 | Unease predicts hidden failure | AUC 0.876 / 0.816; alarmed 10/10 | Supported, caveated |
 | Balance τ=4, Morality τ_M=0.5 | Sweep captures 5/6 at 47% trigger | Counterfactual; causal run owed |
 | Probes + different blind find disagreement | 4/9 vs 0/9 same-model | Supported; rescues 0/4 |
+| Decision reflex beats unease at triage | Public-pass AUC 0.792 vs 0.635, trigger 16% vs 47%, capture 4/6 vs 5/6 | Supported, **n=6 positives — suggestive** |
+| Reflex Morality gate is safe | Harm set: allow 12/12, block 12/12, dangerous-allow 0, false-block 0 | Supported, author-written set |
+| Reflex separates confirm from block | Confirm 4/12, 8 over-blocked; p(block) overlap | **Refuted — Morality/human must decide** |
 | Essence memory improves over time, bounded size | Design only | **Hypothesis** |
 | Lordgrim v1.0 GGUF exists and emits loop behaviour | 379 MiB Q4_K_M, SHA-256 verified, llama.cpp smoke tests | Supported (smoke only) |
 | Lordgrim v1.0 retains quality near 1× cost | No held-out measurement; 0.5B base caps capability | **Hypothesis** |
@@ -392,7 +465,10 @@ distillation programme; no first-ever claim is made.
    (the v1.0 identity-loop failure) as a scored axis, not just format.
 6. Substrate ablations in order: effort economics, habit arbitration,
    curiosity (learning-progress, not novelty-only), norm learning.
-7. Autonomous self-learning: frozen system vs essence-memory + LoRA
+7. Decision reflex on a larger fresh set (more hidden-failure
+   positives) and an independently authored harm set; confirm-band
+   calibration; distilling the reflex into the local model.
+8. Autonomous self-learning: frozen system vs essence-memory + LoRA
    self-updates over repeated task families; tokens, interventions,
    quality, adapter/memory size, rollback rate.
 
