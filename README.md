@@ -4,7 +4,7 @@
 
 > **Honest status (15 December 2026): early research prototype, not AGI, not a traditional LLM with a new label.** Measured results support the Morality layer and the sparse Observer as a monitor; they refute the Observer as a fixer so far. Every claim below links to raw results in this repository. Evidence first, raw data before claims.
 
-- **Paper (working draft):** [The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence](https://github.com/lordgrim-labs/tri-mind-agi/blob/main/paper/PAPER.md)
+- **Paper (preprint):** [The Tri-Mind: Worker, Sparse Observer, and Morality — and the Memory That Distills Essence](https://github.com/lordgrim-labs/tri-mind-agi/blob/main/paper/PAPER.md) — DOI [10.5281/zenodo.25263215](https://doi.org/10.5281/zenodo.25263215)
 - **Author:** Odiwuor Zacharia Omollo — [GitHub @omollohzack](https://github.com/omollohzack) · [Portfolio](https://omollohzack.github.io/) · [Lordgrim Labs](https://github.com/lordgrim-labs)
 - **First distilled model:** `Lordgrim v1.0.gguf` — 379 MiB, Q4_K_M GGUF, Qwen2.5-0.5B-Instruct base, experimental prototype for the paper (too small to present as capable; a larger 2–4 GB GI MVP for Galaxy S25+ / Dell Latitude is in progress). Model card: [`distill/lordgrim-v1/`](distill/lordgrim-v1/)
 - **Prior paper:** Omolloh Zack & Rehan (2026), *When AI Begins to Introspect*, DOI [10.5281/zenodo.24872539](https://doi.org/10.5281/zenodo.24872539)

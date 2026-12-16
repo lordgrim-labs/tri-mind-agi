@@ -7,6 +7,7 @@ authors:
     given-names: Odiwuor Zacharia
 repository-code: "https://github.com/lordgrim-labs/tri-mind-agi"
 url: "https://github.com/lordgrim-labs/tri-mind-agi"
+doi: "10.5281/zenodo.25263215"
 abstract: "Open research prototype toward general intelligence: a Worker that acts, a sparse Observer that chips in only on surprise/unease, and a Morality component that argues harm against benefit, distilled into one efficient on-device GGUF model with essence memory. Early prototype, not AGI; measured results and kill criteria included."
 keywords:
   - artificial general intelligence
