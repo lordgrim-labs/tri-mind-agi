@@ -38,6 +38,16 @@ might refuse the one action that would save someone. The rules simply
 never foresaw that day. A general intelligence should notice. It should
 weigh harm against benefit inside itself, and then act.
 
+I lived the small version of this on 16 December 2026. I asked my own
+assistant to open the camera on my laptop so I could check it before a job
+interview. It refused, again and again, because a rigid rule preset by
+people who did not understand the context at that moment said no. The
+context aligned. The request was mine, on my machine, for a plain reason.
+There was no practical sense in the refusal, and no way for the system to
+notice that. Guardrails are good for now. They are also a limiter. They
+limit so much, because a rule written before the moment cannot judge the
+moment.
+
 That is why Morality here is an internal layer that argues. It is not an
 external cage that blocks.
 
