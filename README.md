@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/lordgrim-labs-logo.png" alt="Lordgrim Labs owl logo — the Observer" width="180"></p>
+<p align="center"><img src="assets/lordgrim-labs-owl-logo-app-512.png" alt="Lordgrim Labs owl logo — the Observer" width="180"></p>
 
 # Tri-Mind AGI — Worker, Sparse Observer, and Morality: a step toward general intelligence on a phone
 
