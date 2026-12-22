@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/owl-white-on-black.png" alt="Lordgrim Labs owl logo — the Observer" width="180"></p>
+<p align="center"><img src="assets/lordgrim-labs-logo.png" alt="Lordgrim Labs owl logo — the Observer" width="180"></p>
 
 # Tri-Mind AGI — Worker, Sparse Observer, and Morality: a step toward general intelligence on a phone
 
@@ -16,6 +16,12 @@
 ## Motivation: copy human general intelligence, then measure the copy
 
 Remove "artificial" from artificial general intelligence and what remains is general intelligence — which humans already have. Humans act fast on habit, notice only what surprises them, feel unease before they can explain it, argue with themselves about right and wrong, and remember a long journey without storing every tree, car, and road sign. Tri-mind copies that structure in software, then measures where the copy succeeds, where it costs too much, and how it learns to spend less.
+
+## My thesis: intelligence is the capability to learn
+
+I want to build the smallest model that can function very, very well. My version of AGI is a model that is small, but capable of learning. Look at a baby: a baby knows almost nothing, but nobody doubts a baby has general intelligence, because a baby learns. So I have had this notion for a long time: general intelligence is not capped by how much data someone knows. Knowledge is what intelligence collects; it is not intelligence itself. A big model that memorised the internet but cannot learn from its own experience is a library, and a library is not intelligent.
+
+That is why Tri-Mind copies the learning machinery — Worker acts, Observer notices surprise, Morality argues, memory distills essence and discards dross, and the system updates itself from experience — in the smallest form that still functions very well. Honest status: this is my thesis and design, not a result. Tri-Mind is not general intelligence today. Full statement in the paper: [`paper/PAPER.md`](paper/PAPER.md).
 
 ## The tri-mind architecture
 
