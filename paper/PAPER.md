@@ -51,6 +51,50 @@ moment.
 That is why Morality here is an internal layer that argues. It is not an
 external cage that blocks.
 
+## My thesis: intelligence is the capability to learn
+
+I want to build the smallest model that can function very, very well.
+
+My version of AGI is a model that is small, but capable of learning.
+Look at a baby. A baby knows almost nothing. It cannot speak. It
+cannot read. It does not know the names of things. But nobody doubts
+that a baby has general intelligence, because a baby learns. It
+learns from few examples, from surprise, from trying and failing and
+being corrected. In a few years, from almost no stored knowledge, it
+becomes a person who can learn anything.
+
+So I have had this notion for a long time: general intelligence is
+not capped by how much data someone knows. Knowledge is what
+intelligence collects. It is not intelligence itself. A big model
+that has memorised the internet but cannot learn from its own
+experience is like a library. A library knows a lot. A library is
+not intelligent. A baby knows almost nothing. A baby is intelligent.
+
+That changes what I am building. I am not chasing the biggest model,
+and I am not chasing the model that knows the most on the day it is
+released. I am chasing the smallest model that learns well: that
+notices surprise, remembers what an experience changed, corrects
+itself, and gets better from living, the way a child does. If the
+learning is real, the knowledge will come. If the learning is not
+real, no amount of stored data makes it general intelligence.
+
+That is why Tri-Mind is built the way it is. The Worker acts. The
+Observer notices surprise. Morality argues about what should be
+done. Memory distills essence and discards dross, so the system
+keeps the lesson and not the footage. And the system must update
+itself from its own experience. Those are not decorations on a
+language model. They are my attempt to copy the learning machinery
+of a baby, in the smallest form that still functions very well.
+
+I am honest about where this stands. This is my thesis and my
+design, not a result. Tri-Mind is not general intelligence today,
+and I do not claim it is. The measured results in this paper test
+pieces of the machinery. The thesis itself will be tested the only
+way it can be: does the small system learn faster, from less, and
+keep improving from its own experience, better than a frozen model
+that only knows what it was trained on? If it does not, the thesis
+fails, and I will report that too.
+
 ## Abstract
 
 I think early general intelligence may be made of parts, not one big
