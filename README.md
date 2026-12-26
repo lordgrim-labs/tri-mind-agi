@@ -61,6 +61,7 @@ Early general intelligence pays extra tokens to learn — Worker, Observer and M
 - `EXPERIMENT_PLAN.md` — arms, budgets, metrics, kill criteria, device targets
 - `DISTILLATION_PLAN.md` — one-base three-role prototype → distilled single model
 - `harness/tri_mind.py` — runnable prototype harness (mock backend; llama.cpp server backend)
+- `fact_ledger/` — bitemporal fact ledger + abstention-before-model gate for Observer memory / Morality unease (patterns reimplemented after evaluating [hymem](https://github.com/codewithveek/hymem); no hymem code used)
 
 ## Run the smoke test (no model needed)
 

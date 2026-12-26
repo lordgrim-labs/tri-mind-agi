@@ -76,3 +76,19 @@ approaching general capability.
   re-exec once with that dir on PYTHONPATH. Standalone rebuilt, local mock
   smoke passed. New kernel version pushed 15 Dec; outcome recorded when
   the run finishes.
+
+## 2026-12-26 — hymem patterns reimplemented as fact_ledger/
+
+- Evaluated github.com/codewithveek/hymem (clean static scan, its suites
+  118/118, mock smoke 8/8). Declared Apache-2.0 but LICENSE is a
+  placeholder, so patterns were reimplemented, no code copied; credit in
+  fact_ledger/README.md.
+- New lane `fact_ledger/`: bitemporal supersession ledger for Observer
+  memory (validity intervals, superseded != deleted, re-activation,
+  idempotent hash ids), abstention-before-model gate for Morality/unease
+  (below threshold the model is provably never called), provenance
+  (source_session, list/export/delete), required namespace + speaker
+  isolation. Stdlib only.
+- Tests: 14 new, all pass; existing suites 89 pass, no regressions.
+  Prototype + synthetic tests only; not wired to harness traffic yet.
+  Kill criteria pre-registered in fact_ledger/README.md.
